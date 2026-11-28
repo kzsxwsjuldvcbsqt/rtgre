@@ -72,9 +72,6 @@ select:disabled {
   .tile-choice:not([aria-pressed="true"]):hover {
     color: var(--color-text);
   }
-  .tile-choice:not([aria-pressed="true"]):hover .tile-swatch {
-    border-color: var(--color-text-faint);
-  }
   [data-shortcut]:hover::after,
   [data-shortcut]:focus-visible::after {
     content: attr(data-shortcut);
