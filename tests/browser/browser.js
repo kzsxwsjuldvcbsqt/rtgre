@@ -372,6 +372,15 @@
       cd.querySelector(".current-time-text").textContent === "09:00",
       "Simulated time marker works",
     );
+    const nowMarker = cd.getElementById("current-time-marker");
+    nowMarker.classList.add("is-line", "is-spotlit");
+    assert(
+      [nowMarker, nowMarker.querySelector(".current-time-line")].every(
+        (part) => cw.getComputedStyle(part).transform === "none",
+      ),
+      "The time marker is drawn on whole pixels, even when highlighted",
+    );
+    nowMarker.classList.remove("is-line", "is-spotlit");
     assert(
       cd
         .querySelector("#day-section-2026-09-08")

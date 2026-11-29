@@ -189,11 +189,11 @@
 @keyframes now-line {
   0%,
   100% {
-    transform: scaleY(1);
+    box-shadow: 0 0 0 0 currentColor;
   }
   10%,
   90% {
-    transform: scaleY(var(--scale-spotlight-line));
+    box-shadow: 0 0 0 var(--size-spotlight-line) currentColor;
   }
 }
 @keyframes now-ping {
@@ -246,8 +246,7 @@
   inset-inline: 0;
   z-index: var(--z-raised);
   gap: 0;
-  margin: 0;
-  transform: translateY(-50%);
+  margin: calc(var(--size-progress-dot) / -2) 0 0;
 }
 .calendar-event-item > .current-time-marker.is-line {
   inset-block-start: calc(var(--course-progress) * 100%);
