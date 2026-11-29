@@ -127,8 +127,12 @@
   .filter-panel #cal-view-select-group {
     order: -3;
   }
-  .filter-panel #cal-date-input-group {
+  .filter-panel .date-picker {
+    --size-year-day: var(--touch-target);
     order: -2;
+    width: 100%;
+    padding-block: var(--space-xs);
+    border-block-start: var(--rule-width) solid var(--color-border-muted);
   }
   .filter-panel #cal-today-btn {
     order: -1;
@@ -159,15 +163,6 @@
   .filter-panel label:has(input) .icon {
     order: 1;
     color: var(--color-text);
-  }
-  .filter-panel #cal-date-input {
-    width: auto;
-    height: auto;
-    min-height: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    text-align: end;
   }
   .filter-panel .segmented-option {
     padding-inline: var(--space-sm);

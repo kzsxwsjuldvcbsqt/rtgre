@@ -522,6 +522,89 @@
       "Past status updates without rebuilding",
     );
     filters.remove();
+    const dated = await frame(
+      "classes/b3cya/index.html#view=week&date=2026-09-08",
+      1440,
+    );
+    const pd = dated.contentDocument;
+    const period = pd.getElementById("cal-period");
+    const pickedCell = () => pd.querySelector(".date-picker [aria-current]");
+    period.querySelector("summary").click();
+    await pause();
+    assert(
+      period.open &&
+        pickedCell().textContent === "37" &&
+        pd.activeElement === pickedCell(),
+      "The date picker opens on the displayed week",
+    );
+    assert(
+      dated.contentWindow.getComputedStyle(
+        pd.getElementById("calendar-view-container"),
+      ).pointerEvents === "none",
+      "Courses do not react to the pointer while the date picker is open",
+    );
+    const pickerTitle = pd.querySelector(".date-picker-title").textContent;
+    pd.querySelector(".date-picker [data-step='1']").click();
+    const laterWeek = pd.querySelector(".date-picker .year-week");
+    assert(
+      pd.querySelector(".date-picker-title").textContent !== pickerTitle &&
+        !pickedCell() &&
+        pd.querySelector(".date-picker [data-step='-1']").disabled === false,
+      "The date picker moves to the next month",
+    );
+    laterWeek.focus();
+    laterWeek.dispatchEvent(
+      new dated.contentWindow.KeyboardEvent("keydown", {
+        key: "ArrowDown",
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    const chosenWeek = pd.activeElement;
+    assert(
+      chosenWeek !== laterWeek && chosenWeek.classList.contains("year-week"),
+      "Arrow keys move inside the date picker",
+    );
+    chosenWeek.click();
+    await pause();
+    assert(
+      !period.open &&
+        dated.contentWindow.location.hash.includes("view=week") &&
+        pd
+          .getElementById("cal-period-heading")
+          .textContent.includes(chosenWeek.textContent),
+      "Choosing a week shows it and closes the date picker",
+    );
+    dated.contentWindow.location.hash = "#view=day&date=2026-09-08";
+    await pause();
+    period.querySelector("summary").click();
+    await pause();
+    assert(
+      pickedCell().classList.contains("year-day") &&
+        pickedCell().textContent === "8",
+      "In day view the date picker marks the displayed day",
+    );
+    dated.contentWindow.location.hash = "#view=year";
+    await pause();
+    period.querySelector("summary").click();
+    await pause();
+    assert(!period.open, "The year view has no date picker");
+    dated.remove();
+    const pocket = await frame(
+      "classes/b3cya/index.html#view=week&date=2026-09-08",
+      390,
+    );
+    const pocketDoc = pocket.contentDocument;
+    pocketDoc.querySelector("#cal-period summary").click();
+    await pause();
+    assert(
+      !pocketDoc.getElementById("cal-period").open &&
+        pocketDoc.getElementById("cal-date-picker").parentNode.id ===
+          "cal-date-slot" &&
+        pocketDoc.querySelector(".date-picker [aria-current]"),
+      "On a phone the date picker lives in the filter sheet",
+    );
+    pocket.remove();
     const settings = await frame("classes/b3cya/reglages.html", 1440);
     const sd = settings.contentDocument;
     const themed = (doc) => doc.documentElement.dataset.theme || "";

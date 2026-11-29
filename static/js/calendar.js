@@ -107,8 +107,8 @@
     const layoutSelect = document.getElementById("cal-layout-select");
     const layoutGroup = document.getElementById("cal-layout-select-group");
     const mobileQuery = window.matchMedia(calendarConfig.mobile_media_query);
-    const dateInput = document.getElementById("cal-date-input");
-    const dateGroup = document.getElementById("cal-date-input-group");
+    const periodMenu = document.getElementById("cal-period");
+    const datePicker = document.getElementById("cal-date-picker");
 
     const evalsOnlyCb = document.getElementById("cal-evals-only");
     const teacherCb = document.getElementById("cal-teacher-only");
@@ -536,7 +536,6 @@
       if (layoutSelect) layoutSelect.value = state.layout;
       if (layoutGroup)
         layoutGroup.hidden = state.view === "year" || mobileQuery.matches;
-      if (dateInput) dateInput.value = state.date;
       if (evalsOnlyCb) evalsOnlyCb.checked = state.evals;
       if (teacherCb) teacherCb.checked = state.withTeacher;
       if (searchInput) searchInput.value = state.search;
@@ -545,8 +544,7 @@
       if (prevBtn) prevBtn.hidden = isYear;
       if (nextBtn) nextBtn.hidden = isYear;
       if (todayBtn) todayBtn.hidden = false;
-      if (dateGroup) dateGroup.hidden = isYear;
-      else if (dateInput) dateInput.hidden = isYear;
+      if (periodMenu && isYear) periodMenu.open = false;
       const navBar = document.getElementById("calendar-nav-bar");
       if (navBar) navBar.hidden = false;
     }
@@ -616,6 +614,7 @@
       nextBtn,
       periodHeading,
       viewContainer,
+      datePicker,
       parseISODate,
       formatISODate,
       getNextWeekday,
@@ -661,19 +660,6 @@
         state.view = viewSelect.value;
         updateControlsFromState();
         render();
-      });
-    }
-
-    if (dateInput) {
-      dateInput.addEventListener("change", function () {
-        if (dateInput.value) {
-          const picked = parseISODate(dateInput.value);
-          if (isNaN(picked.getTime())) return;
-          const normalized = normalizeDate(picked);
-          state.date = formatISODate(normalized);
-          dateInput.value = state.date;
-          render();
-        }
       });
     }
 
@@ -784,9 +770,19 @@
       });
     }
 
-    if (periodHeading) {
-      periodHeading.addEventListener("click", function () {
+    if (periodMenu) {
+      periodMenu.firstElementChild.addEventListener("click", function (event) {
+        if (!mobileQuery.matches && state.view !== "year") return;
+        event.preventDefault();
         if (mobileQuery.matches) AppUtils.press(todayBtn);
+      });
+      periodMenu.addEventListener("toggle", function () {
+        if (!periodMenu.open) return;
+        calendarView.renderDatePicker();
+        calendarView.focusDatePicker();
+      });
+      datePicker.addEventListener("click", function (event) {
+        if (event.target.closest("a")) periodMenu.open = false;
       });
     }
 

@@ -102,7 +102,7 @@ select:disabled {
   .menu-list .menu-item-danger:hover {
     background: var(--color-danger-soft);
   }
-  .cal-period:has(.filter-group-item:not([hidden])):hover {
+  .cal-period:has(.date-picker:not([hidden])) > summary:hover {
     background: var(--color-surface-hover);
   }
   .btn.btn-primary:hover:not(:disabled),

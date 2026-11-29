@@ -17,6 +17,7 @@
     nextBtn,
     periodHeading,
     viewContainer,
+    datePicker,
     parseISODate,
     formatISODate,
     getNextWeekday,
@@ -63,6 +64,12 @@
 
     function renderCalendarView(events) {
       pinCard(null);
+      if (datePicker) {
+        pickerEvents = events;
+        datePicker.hidden = state.view === "year";
+        if (datePicker.hidden) pickerGrid.replaceChildren();
+        else renderDatePicker();
+      }
       const currDate = parseISODate(state.date);
 
       if (state.view !== "year") {
@@ -553,7 +560,7 @@
       );
     }
 
-    function yearDay(dayData, today, dayNames, monthNames) {
+    function yearDay(dayData, today, dayNames, monthNames, view) {
       const date = dayData.dDate;
       const taught = dayData.dayCount > 0;
       const cell = element(taught ? "a" : "span", "year-day", date.getDate());
@@ -583,7 +590,7 @@
           ),
       );
       if (assessed) cell.classList.add("has-evaluation");
-      cell.href = AppUtils.buildHash({ view: "day", date: dayData.dIso });
+      cell.href = AppUtils.buildHash({ view: view, date: dayData.dIso });
       cell.title = label;
       cell.setAttribute("aria-label", label);
       return cell;
@@ -644,6 +651,175 @@
       return results;
     }
 
+    function monthTitle(year, month) {
+      return AppUtils.formatText(labels.year_month, {
+        month_name:
+          monthNames[month].charAt(0).toUpperCase() +
+          monthNames[month].slice(1),
+        year: year,
+      });
+    }
+
+    function monthGrid(
+      year,
+      month,
+      eventsByDate,
+      searchNorm,
+      today,
+      weekView,
+      dayView,
+      wholeWeeks,
+    ) {
+      const grid = element("div", "year-month-grid");
+      grid.style.setProperty("--year-day-count", allowedDays.length);
+      grid.appendChild(element("span", "year-weekday"));
+      allowedDays.forEach(function (isoDay) {
+        grid.appendChild(
+          element(
+            "span",
+            "year-weekday",
+            dayNames[isoDay - 1].charAt(0).toUpperCase(),
+          ),
+        );
+      });
+
+      const shown = [];
+      const cells = { week: new Map(), day: new Map() };
+      const weekStart = getWeekStart(new Date(year, month, 1));
+      const monthEnd = new Date(year, month + 1, 0);
+      while (weekStart <= monthEnd) {
+        const days = allowedDays
+          .map(function (isoDay) {
+            const date = new Date(weekStart.getTime());
+            date.setDate(date.getDate() + isoDay - 1);
+            return date;
+          })
+          .map(function (date) {
+            const iso = formatISODate(date);
+            return (wholeWeeks || date.getMonth() === month) &&
+              iso >= firstDateStr &&
+              iso <= lastDateStr
+              ? prepareDay(date, eventsByDate, searchNorm)
+              : null;
+          });
+        if (
+          days.some(function (dayData) {
+            return dayData && dayData.dDate.getMonth() === month;
+          })
+        ) {
+          const week = element("a", "year-week", getISOWeekNumber(weekStart));
+          const weekIso = formatISODate(weekStart);
+          week.href = AppUtils.buildHash({ view: weekView, date: weekIso });
+          cells.week.set(weekIso, week);
+          week.setAttribute(
+            "aria-label",
+            labels.week_prefix + " " + getISOWeekNumber(weekStart),
+          );
+          grid.appendChild(week);
+          days.forEach(function (dayData) {
+            if (!dayData) {
+              grid.appendChild(element("span", "year-day is-outside"));
+              return;
+            }
+            const cell = yearDay(dayData, today, dayNames, monthNames, dayView);
+            cell.classList.toggle(
+              "is-adjacent",
+              dayData.dDate.getMonth() !== month,
+            );
+            cells.day.set(dayData.dIso, cell);
+            grid.appendChild(cell);
+            shown.push(dayData);
+          });
+        }
+        weekStart.setDate(weekStart.getDate() + 7);
+      }
+      return { grid: grid, days: shown, cells: cells };
+    }
+
+    const pickerTitle =
+      datePicker && datePicker.querySelector(".date-picker-title");
+    const pickerGrid =
+      datePicker && datePicker.querySelector(".date-picker-grid");
+    const pickerSteps = datePicker
+      ? Array.from(datePicker.querySelectorAll("[data-step]"))
+      : [];
+    let pickerEvents = [];
+    let pickerMonth = null;
+
+    function renderDatePicker(month) {
+      const selected = parseISODate(state.date);
+      pickerMonth =
+        month || new Date(selected.getFullYear(), selected.getMonth(), 1);
+      const year = pickerMonth.getFullYear();
+      const monthIndex = pickerMonth.getMonth();
+      const built = monthGrid(
+        year,
+        monthIndex,
+        indexByDate(pickerEvents),
+        AppUtils.normalizeSearch(state.search),
+        todayIso(),
+        state.view,
+        state.view,
+        true,
+      );
+      const current =
+        state.view === "week"
+          ? built.cells.week.get(formatISODate(getWeekStart(selected)))
+          : built.cells.day.get(state.date);
+      if (current) current.setAttribute("aria-current", "date");
+      built.grid.querySelectorAll("a").forEach(function (link) {
+        link.setAttribute("data-sheet-dismiss", "");
+      });
+      pickerTitle.textContent = monthTitle(year, monthIndex);
+      pickerGrid.replaceChildren(built.grid);
+      pickerSteps.forEach(function (button) {
+        const edge = parseISODate(
+          Number(button.dataset.step) < 0 ? firstDateStr : lastDateStr,
+        );
+        button.disabled =
+          edge.getFullYear() === year && edge.getMonth() === monthIndex;
+      });
+    }
+
+    function focusDatePicker() {
+      const target =
+        pickerGrid.querySelector("a[aria-current]") ||
+        pickerGrid.querySelector("a");
+      if (target) target.focus();
+    }
+
+    if (datePicker) {
+      pickerSteps.forEach(function (button) {
+        button.addEventListener("click", function () {
+          renderDatePicker(
+            new Date(
+              pickerMonth.getFullYear(),
+              pickerMonth.getMonth() + Number(button.dataset.step),
+              1,
+            ),
+          );
+        });
+      });
+      pickerGrid.addEventListener("keydown", function (event) {
+        const columns = allowedDays.length + 1;
+        const step = {
+          ArrowLeft: -1,
+          ArrowRight: 1,
+          ArrowUp: -columns,
+          ArrowDown: columns,
+        }[event.key];
+        const cells = Array.from(
+          pickerGrid.querySelectorAll(".year-week, .year-day"),
+        );
+        const index = cells.indexOf(document.activeElement);
+        if (!step || index === -1) return;
+        event.preventDefault();
+        let next = index + step;
+        while (cells[next] && !cells[next].href) next += step;
+        if (cells[next]) cells[next].focus();
+      });
+    }
+
     function renderYearView(events, searchNorm, dayNames, monthNames) {
       const hasFilter = Boolean(
         state.evals ||
@@ -653,7 +829,6 @@
       const eventsByDate = indexByDate(events);
       const today = todayIso();
       const months = element("div", "year-months");
-      months.style.setProperty("--year-day-count", allowedDays.length);
       const sections = [];
       let total = 0;
 
@@ -664,79 +839,24 @@
         const mYear = cursor.getFullYear();
         const mMonth = cursor.getMonth();
         const month = element("section", "year-month");
-        month.appendChild(
-          element(
-            "h3",
-            "",
-            AppUtils.formatText(labels.year_month, {
-              month_name:
-                monthNames[mMonth].charAt(0).toUpperCase() +
-                monthNames[mMonth].slice(1),
-              year: mYear,
-            }),
-          ),
+        month.appendChild(element("h3", "", monthTitle(mYear, mMonth)));
+        const built = monthGrid(
+          mYear,
+          mMonth,
+          eventsByDate,
+          searchNorm,
+          today,
+          "week",
+          "day",
         );
-        const grid = element("div", "year-month-grid");
-        grid.appendChild(element("span", "year-weekday"));
-        allowedDays.forEach(function (isoDay) {
-          grid.appendChild(
-            element(
-              "span",
-              "year-weekday",
-              dayNames[isoDay - 1].charAt(0).toUpperCase(),
-            ),
-          );
-        });
-
-        const weekStart = getWeekStart(new Date(mYear, mMonth, 1));
-        const monthEnd = new Date(mYear, mMonth + 1, 0);
-        let filled = false;
-        while (weekStart <= monthEnd) {
-          const days = allowedDays
-            .map(function (isoDay) {
-              const date = new Date(weekStart.getTime());
-              date.setDate(date.getDate() + isoDay - 1);
-              return date;
-            })
-            .map(function (date) {
-              const iso = formatISODate(date);
-              return date.getMonth() === mMonth &&
-                iso >= firstDateStr &&
-                iso <= lastDateStr
-                ? prepareDay(date, eventsByDate, searchNorm)
-                : null;
-            });
-          if (days.some(Boolean)) {
-            filled = true;
-            const week = element("a", "year-week", getISOWeekNumber(weekStart));
-            week.href = AppUtils.buildHash({
-              view: "week",
-              date: formatISODate(weekStart),
-            });
-            week.setAttribute(
-              "aria-label",
-              labels.week_prefix + " " + getISOWeekNumber(weekStart),
-            );
-            grid.appendChild(week);
-            days.forEach(function (dayData) {
-              if (!dayData) {
-                grid.appendChild(element("span", "year-day is-outside"));
-                return;
-              }
-              grid.appendChild(yearDay(dayData, today, dayNames, monthNames));
-              total += dayData.dayCount;
-              if (hasFilter && dayData.dayCount > 0) {
-                sections.push(
-                  buildDaySection(dayData, dayNames, monthNames, true),
-                );
-              }
-            });
+        built.days.forEach(function (dayData) {
+          total += dayData.dayCount;
+          if (hasFilter && dayData.dayCount > 0) {
+            sections.push(buildDaySection(dayData, dayNames, monthNames, true));
           }
-          weekStart.setDate(weekStart.getDate() + 7);
-        }
-
-        if (filled) {
-          month.appendChild(grid);
+        });
+        if (built.days.length > 0) {
+          month.appendChild(built.grid);
           months.appendChild(month);
         }
         cursor.setMonth(mMonth + 1);
@@ -908,7 +1028,12 @@
       );
     }
 
-    return { render: renderCalendarView, fitTimeGrid: fitTimeGrid };
+    return {
+      render: renderCalendarView,
+      fitTimeGrid: fitTimeGrid,
+      renderDatePicker: renderDatePicker,
+      focusDatePicker: focusDatePicker,
+    };
   }
   global.CalendarView = { create };
 })(globalThis);

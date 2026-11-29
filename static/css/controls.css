@@ -386,12 +386,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   align-items: center;
   gap: var(--space-xs);
 }
-.cal-period {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-}
 .cal-period-heading {
   color: var(--color-text);
   font-size: var(--text-md);
@@ -409,6 +403,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 .cal-period-caret {
   color: var(--color-text-faint);
+  transition: transform var(--transition-fast);
 }
 .btn-text {
   display: none;
@@ -461,6 +456,46 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .menu-panel {
   gap: var(--space-xs);
   padding: var(--space-sm);
+}
+.menu.cal-period > summary {
+  justify-content: flex-start;
+  gap: var(--space-xs);
+  width: auto;
+  height: auto;
+  color: var(--color-text);
+}
+.cal-period > .menu-panel {
+  inset-inline: 0 auto;
+}
+.cal-period[open] > summary {
+  background: var(--color-surface-hover);
+}
+.cal-period[open] .cal-period-caret {
+  transform: rotate(180deg);
+}
+.date-picker {
+  --size-year-day: var(--size-picker-day);
+  display: grid;
+  gap: var(--space-xs);
+  width: var(--width-date-picker);
+}
+.date-picker-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+.date-picker-title {
+  flex: 1;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+.date-picker-head > button {
+  width: var(--size-picker-day);
+  min-height: var(--size-picker-day);
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-muted);
 }
 .display-options {
   display: flex;

@@ -43,38 +43,15 @@
   .filters-toggle {
     display: none;
   }
-  .cal-period {
+  .menu.cal-period > summary {
     min-height: var(--control-height);
     padding-inline: var(--space-xs);
-    border-radius: var(--radius-control);
   }
-  .cal-period:has(.filter-group-item[hidden]) .cal-period-caret {
+  .cal-period:has(.date-picker[hidden]) > summary {
+    cursor: default;
+  }
+  .cal-period:has(.date-picker[hidden]) .cal-period-caret {
     display: none;
-  }
-  .cal-period:has(input:focus-visible) {
-    outline: var(--focus-ring-width) solid var(--color-field-focus);
-    outline-offset: var(--focus-ring-width);
-  }
-  .cal-period #cal-date-input-group {
-    position: absolute;
-    inset: 0;
-    display: block;
-    opacity: 0;
-  }
-  .cal-period #cal-date-input {
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    padding: 0;
-    cursor: pointer;
-  }
-  .cal-period #cal-date-input::-webkit-calendar-picker-indicator {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 0;
   }
   .has-filter-bar .filter-form select[data-control] {
     display: none;

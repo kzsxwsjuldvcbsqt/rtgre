@@ -349,6 +349,28 @@ a.year-day {
 .year-day.is-today {
   box-shadow: 0 0 0 var(--focus-ring-width) var(--color-accent-emphasis);
 }
+.date-picker .year-weekday,
+.date-picker .year-week,
+.date-picker .year-day {
+  font-size: var(--text-sm);
+}
+.date-picker .year-week {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-year-day);
+  border-radius: var(--radius-key);
+}
+.date-picker .is-adjacent:not([aria-current]) {
+  opacity: var(--opacity-dimmed);
+}
+.date-picker [aria-current] {
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+.date-picker .year-day[aria-current]::after {
+  background: var(--color-surface);
+}
 .year-legend {
   display: flex;
   flex-wrap: wrap;
@@ -488,6 +510,9 @@ a.year-day {
     var(--event-span) * var(--calendar-minute-height) - var(--space-3xs)
   );
   padding: var(--space-xs);
+}
+.has-filter-bar:has(.cal-period[open]) .calendar-view-container {
+  pointer-events: none;
 }
 .calendar-view-container.is-grid .calendar-event-item {
   transition: var(--transition-undim);
