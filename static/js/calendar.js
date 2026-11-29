@@ -308,6 +308,11 @@
     }
 
     function updateTimeMarker() {
+      placeTimeMarker();
+      calendarView.fitTimeGrid();
+    }
+
+    function placeTimeMarker() {
       const existingMarker = document.getElementById("current-time-marker");
       if (existingMarker) existingMarker.remove();
 

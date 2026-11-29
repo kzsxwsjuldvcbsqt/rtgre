@@ -372,12 +372,42 @@
       cd.querySelector(".current-time-text").textContent === "09:00",
       "Simulated time marker works",
     );
+    const nowMarker = cd.getElementById("current-time-marker");
+    nowMarker.classList.add("is-line", "is-spotlit");
+    assert(
+      [nowMarker, nowMarker.querySelector(".current-time-line")].every(
+        (part) => cw.getComputedStyle(part).transform === "none",
+      ),
+      "The time marker is drawn on whole pixels, even when highlighted",
+    );
+    nowMarker.classList.remove("is-line", "is-spotlit");
     assert(
       cd
         .querySelector("#day-section-2026-09-08")
         .classList.contains("is-today"),
       "Current day is identified in week view",
     );
+    const offWeek = await frame(
+      "classes/b3cya/index.html#view=week&layout=grid&now=2026-09-06T09:00",
+      1440,
+    );
+    const od = offWeek.contentDocument;
+    const gridGap = () =>
+      Math.abs(
+        od.querySelector(".calendar-hours").getBoundingClientRect().top +
+          offWeek.contentWindow.scrollY -
+          parseFloat(
+            od
+              .getElementById("calendar-view-container")
+              .style.getPropertyValue("--calendar-grid-top"),
+          ),
+      );
+    od.getElementById("cal-today-btn").click();
+    assert(
+      od.querySelector(".current-time-marker.is-off-view") && gridGap() < 1,
+      "The time grid is fitted after the marker above it is placed",
+    );
+    offWeek.remove();
     change(cw, cd.getElementById("cal-view-select"), "year");
     assert(
       cd.querySelectorAll(".calendar-event-item").length === 0 &&
@@ -543,6 +573,24 @@
       ).pointerEvents === "none",
       "Courses do not react to the pointer while the date picker is open",
     );
+    const displayMenu = pd.querySelector(".display-menu");
+    displayMenu.open = true;
+    period.open = false;
+    assert(
+      dated.contentWindow.getComputedStyle(
+        pd.getElementById("calendar-view-container"),
+      ).pointerEvents === "none",
+      "Courses do not react to the pointer while the display menu is open",
+    );
+    displayMenu.open = false;
+    assert(
+      dated.contentWindow.getComputedStyle(
+        pd.getElementById("calendar-view-container"),
+      ).pointerEvents === "auto",
+      "Courses react to the pointer again once the menus are closed",
+    );
+    period.open = true;
+    await pause();
     const pickerTitle = pd.querySelector(".date-picker-title").textContent;
     pd.querySelector(".date-picker [data-step='1']").click();
     const laterWeek = pd.querySelector(".date-picker .year-week");
