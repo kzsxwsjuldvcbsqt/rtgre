@@ -23,12 +23,12 @@
 </li>
 {% if themes %}
 <li class="box-row setting-row">
-<span class="box-row-main"><span class="setting-name" id="theme-label">{{ labels.settings.theme }}</span><span class="setting-help">{{ labels.settings.theme_help.format(theme=seasonal_theme.label if seasonal_theme else labels.settings.theme_classic) }}</span></span>
+<span class="box-row-main"><span class="setting-name" id="theme-label">{{ labels.settings.theme }}</span><span class="setting-help">{{ labels.settings.theme_help.format(theme=scheduled_theme.label) if scheduled_theme else labels.settings.theme_help_none }}</span></span>
 <div class="tile-choices" role="group" aria-labelledby="theme-label" data-theme-choice>
-<button type="button" class="tile-choice" data-value="{{ theme_choices.seasonal }}" aria-pressed="false" data-umami-event="Thème" data-umami-event-choix="{{ labels.settings.theme_seasonal | lower }}"><span class="tile-swatch theme-swatch" data-swatch="{{ seasonal_theme.id if seasonal_theme else theme_choices.classic }}"></span>{{ labels.settings.theme_seasonal }}</button>
-<button type="button" class="tile-choice" data-value="{{ theme_choices.classic }}" aria-pressed="false" data-umami-event="Thème" data-umami-event-choix="{{ labels.settings.theme_classic | lower }}"><span class="tile-swatch theme-swatch" data-swatch="{{ theme_choices.classic }}"></span>{{ labels.settings.theme_classic }}</button>
+<button type="button" class="tile-choice" data-value="{{ theme_choices.automatic }}" aria-pressed="false" data-umami-event="Thème" data-umami-event-choix="{{ labels.settings.theme_automatic | lower }}"><span class="tile-swatch theme-swatch" data-swatch="{{ scheduled_theme.id if scheduled_theme else theme_choices.classic }}"><span class="theme-swatch-nav"></span></span>{{ labels.settings.theme_automatic }}</button>
+<button type="button" class="tile-choice" data-value="{{ theme_choices.classic }}" aria-pressed="false" data-umami-event="Thème" data-umami-event-choix="{{ labels.settings.theme_classic | lower }}"><span class="tile-swatch theme-swatch" data-swatch="{{ theme_choices.classic }}"><span class="theme-swatch-nav"></span></span>{{ labels.settings.theme_classic }}</button>
 {% for theme in themes %}
-<button type="button" class="tile-choice" data-value="{{ theme.id }}" aria-pressed="false" data-umami-event="Thème" data-umami-event-choix="{{ theme.label | lower }}"><span class="tile-swatch theme-swatch" data-swatch="{{ theme.id }}"></span>{{ theme.label }}</button>
+<button type="button" class="tile-choice" data-value="{{ theme.id }}" aria-pressed="false" data-umami-event="Thème" data-umami-event-choix="{{ theme.label | lower }}"><span class="tile-swatch theme-swatch" data-swatch="{{ theme.id }}"><span class="theme-swatch-nav"></span></span>{{ theme.label }}</button>
 {% endfor %}
 </div>
 </li>

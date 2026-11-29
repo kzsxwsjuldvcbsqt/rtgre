@@ -2,7 +2,7 @@
   "directory": "themes",
   "stylesheet": "theme.css",
   "choices": {
-    "seasonal": "auto",
+    "automatic": "auto",
     "classic": "classic"
   },
   "accents": [

@@ -48,12 +48,6 @@
     .theme-swatch[data-swatch="vice"] {
       --swatch-highlight: var(--vice-pink);
     }
-    .theme-swatch[data-swatch="vice"]::before {
-      background:
-        var(--vice-glow) bottom / 100% var(--vice-glow-height) no-repeat,
-        var(--vice-cover) top / 100% auto no-repeat,
-        var(--classic-navbar);
-    }
     :root[data-theme="vice"] {
       --color-highlight: var(--vice-pink);
       --color-accent: #a3216e;
@@ -67,12 +61,14 @@
       --color-accent: #ff8fc0;
       --color-accent-emphasis: #ffb3d4;
     }
-    [data-theme="vice"] .app-sidebar {
+    [data-theme="vice"] .app-sidebar,
+    .theme-swatch[data-swatch="vice"] .theme-swatch-nav {
       background:
         var(--vice-glow) bottom / 100% var(--vice-glow-height) no-repeat,
-        var(--color-navbar);
+        var(--classic-navbar);
     }
-    [data-theme="vice"] .app-sidebar::before {
+    [data-theme="vice"] .app-sidebar::before,
+    .theme-swatch[data-swatch="vice"] .theme-swatch-nav::before {
       content: "";
       flex: none;
       aspect-ratio: var(--vice-cover-ratio);
@@ -81,7 +77,7 @@
       background:
         linear-gradient(
           to top,
-          var(--color-navbar),
+          var(--classic-navbar),
           transparent var(--vice-cover-fade)
         ),
         var(--vice-cover) var(--vice-cover-focus) / cover no-repeat

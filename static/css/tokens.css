@@ -169,10 +169,13 @@
   --width-accent-choice: 4.5rem;
   --size-accent-swatch: 1.75rem;
   --width-theme-choice-min: 4rem;
-  --width-swatch-nav: 40%;
+  --scale-swatch-nav: 0.1875;
+  --scale-swatch-nav-compact: 0.125;
   --ratio-theme-swatch: 3 / 2;
   --size-swatch-line: 0.3125rem;
-  --inset-swatch-lines: 20% 12% auto calc(var(--width-swatch-nav) + 10%);
+  --inset-swatch-lines-block: 20%;
+  --inset-swatch-lines-end: 12%;
+  --gap-swatch-lines: 10%;
   --height-swatch-lines: 46%;
   --width-shortcut-keys: 4rem;
   --size-key: 1.375rem;

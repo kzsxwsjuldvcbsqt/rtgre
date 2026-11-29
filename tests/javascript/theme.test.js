@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 
-const SEASONAL = "auto";
+const AUTOMATIC = "auto";
 const CLASSIC = "classic";
 const ACCENTS = ["yellow", "blue", "grey"];
 const BASE = "https://example.org/static/themes/";
@@ -12,7 +12,7 @@ function load(options) {
   const storage = new Map(Object.entries(options.stored || {}));
   const root = {
     classList: { add() {}, toggle() {} },
-    dataset: options.seasonal ? { theme: options.seasonal } : {},
+    dataset: options.scheduled ? { theme: options.scheduled } : {},
   };
   const links = options.themes.map((id) => ({
     href: BASE + id + "/theme.css",
@@ -33,7 +33,7 @@ function load(options) {
       documentElement: root,
       currentScript: {
         dataset: {
-          themeSeasonal: SEASONAL,
+          themeAutomatic: AUTOMATIC,
           themeClassic: CLASSIC,
           accents: ACCENTS.join(" "),
         },
@@ -56,9 +56,9 @@ function load(options) {
   };
 }
 
-test("follows the seasonal theme until a choice is stored", () => {
-  const page = load({ themes: ["vice", "hiver"], seasonal: "hiver" });
-  assert.equal(page.theme.choice(), SEASONAL);
+test("follows the scheduled theme until a choice is stored", () => {
+  const page = load({ themes: ["vice", "hiver"], scheduled: "hiver" });
+  assert.equal(page.theme.choice(), AUTOMATIC);
   assert.equal(page.root.dataset.theme, "hiver");
   assert.deepEqual(page.preloads, [BASE + "hiver/cover.webp"]);
 });
@@ -70,10 +70,10 @@ test("applies a stored theme outside its period", () => {
   assert.deepEqual(page.preloads, [BASE + "vice/cover.webp"]);
 });
 
-test("the classic choice removes the seasonal theme", () => {
+test("the classic choice removes the scheduled theme", () => {
   const page = load({
     themes: ["hiver"],
-    seasonal: "hiver",
+    scheduled: "hiver",
     stored: { theme: CLASSIC },
   });
   assert.equal(page.theme.choice(), CLASSIC);
@@ -81,26 +81,26 @@ test("the classic choice removes the seasonal theme", () => {
   assert.deepEqual(page.preloads, []);
 });
 
-test("a stored theme that no longer exists falls back to the season", () => {
+test("a stored theme that no longer exists falls back to the scheduled one", () => {
   for (const stored of ["retired", "constructor", ""]) {
     const page = load({
       themes: ["hiver"],
-      seasonal: "hiver",
+      scheduled: "hiver",
       stored: { theme: stored },
     });
-    assert.equal(page.theme.choice(), SEASONAL);
+    assert.equal(page.theme.choice(), AUTOMATIC);
     assert.equal(page.root.dataset.theme, "hiver");
   }
 });
 
 test("choosing a theme stores it and applies it at once", () => {
-  const page = load({ themes: ["vice", "hiver"], seasonal: "hiver" });
+  const page = load({ themes: ["vice", "hiver"], scheduled: "hiver" });
   page.theme.choose("vice");
   assert.equal(page.storage.get("theme"), "vice");
   assert.equal(page.root.dataset.theme, "vice");
   page.theme.choose(CLASSIC);
   assert.equal("theme" in page.root.dataset, false);
-  page.theme.choose(SEASONAL);
+  page.theme.choose(AUTOMATIC);
   assert.equal(page.storage.has("theme"), false);
   assert.equal(page.root.dataset.theme, "hiver");
 });
