@@ -13,11 +13,6 @@
   padding: 0 var(--space-sm) var(--space-md);
   overflow-y: auto;
 }
-.app-nav-body::after {
-  content: "";
-  flex: 1;
-  margin: 0 calc(-1 * var(--space-sm)) calc(-1 * var(--space-md));
-}
 .app-nav ul {
   display: flex;
   flex-direction: column;

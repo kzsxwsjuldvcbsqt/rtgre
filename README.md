@@ -99,7 +99,7 @@ L'illustration du thème `hiver` est un dessin vectoriel fait pour le site, sans
 D'autres thèmes sont prévus. Pour en ajouter un :
 
 1. créer `static/themes/<identifiant>/theme.css`, en s'appuyant sur les variables de `static/css/tokens.css` ; chaque règle qui change le site commence par `[data-theme="<identifiant>"]`, et seules les couleurs propres au thème, préfixées par son nom, sont déclarées sur `:root` ;
-2. y décrire sa vignette pour la page « Réglages » : la barre latérale de la vignette est une vraie barre latérale réduite, donc chaque règle du thème vise les deux à la fois, l'image d'en-tête par `.app-sidebar::before` et `.theme-swatch[data-swatch="<identifiant>"] .theme-swatch-nav::before`, le dégradé par `.app-nav-body::after` et `.theme-swatch-nav::after`, avec les couleurs propres au thème plutôt que celles de la page ; la couleur d'accent de la vignette se donne par `--swatch-highlight` ;
+2. y décrire sa vignette pour la page « Réglages » : la barre latérale de la vignette est une vraie barre latérale réduite, donc chaque règle du thème vise les deux à la fois, l'image d'en-tête par `.app-sidebar::before` et `.theme-swatch[data-swatch="<identifiant>"] .theme-swatch-nav::before`, avec les couleurs propres au thème plutôt que celles de la page ; la couleur d'accent de la vignette se donne par `--swatch-highlight` ;
 3. ajouter son entrée dans `config/themes.json` avec sa période ;
 4. lancer les tests, qui vérifient la configuration, la présence de la feuille de style et celle de son sélecteur.
 
