@@ -511,7 +511,7 @@ a.year-day {
   );
   padding: var(--space-xs);
 }
-.has-filter-bar:has(.cal-period[open]) .calendar-view-container {
+.has-filter-bar:has(.menu[open]) .calendar-view-container {
   pointer-events: none;
 }
 .calendar-view-container.is-grid .calendar-event-item {
