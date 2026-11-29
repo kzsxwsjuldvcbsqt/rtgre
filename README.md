@@ -166,7 +166,9 @@ Il n'y a pas de serveur applicatif, pas d'API privée, pas de base de données, 
 │   ├── icons/           # icônes Phosphor
 │   ├── fonts/           # police Inter, hébergée avec le site
 │   ├── themes/          # thèmes temporaires, un dossier par thème
-│   └── vendor/pdfjs/    # lecture des relevés PDF (pdf.js)
+│   ├── vendor/pdfjs/    # lecture des relevés PDF (pdf.js)
+│   ├── favicon.svg      # icône d'onglet : monogramme du site, tracé avec Inter
+│   └── *.png            # ses versions PNG, pour les navigateurs sans SVG et l'écran d'accueil
 ├── tests/
 │   ├── python/
 │   ├── javascript/

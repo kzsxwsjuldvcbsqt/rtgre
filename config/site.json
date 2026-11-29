@@ -33,12 +33,19 @@
   "favicons": [
     {
       "rel": "icon",
-      "filename": "favicon.ico"
+      "type": "image/png",
+      "sizes": "192x192",
+      "filename": "favicon.png"
     },
     {
       "rel": "icon",
-      "type": "image/png",
-      "filename": "favicon.png"
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "filename": "favicon.svg"
+    },
+    {
+      "rel": "apple-touch-icon",
+      "filename": "apple-touch-icon.png"
     }
   ],
   "icons": {

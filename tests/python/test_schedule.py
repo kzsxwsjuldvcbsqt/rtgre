@@ -925,6 +925,13 @@ class ScheduleTests(unittest.TestCase):
             render_site(self.config, {}, output_dir=directory, base_path="/project/")
             html = (Path(directory) / "404.html").read_text()
         self.assertIn('<script src="/project/static/js/boot.js"', html)
+        self.assertIn(
+            '<link rel="icon" type="image/svg+xml" sizes="any" href="/project/static/favicon.svg">',
+            html,
+        )
+        self.assertIn(
+            '<link rel="apple-touch-icon" href="/project/static/apple-touch-icon.png">', html
+        )
         self.assertIn('class="app-nav-foot"', html)
         self.assertIn('<a class="btn btn-primary" href="/project/index.html">', html)
         self.assertNotRegex(html, r'(?:href|src)="(?!/project/|https?://|#)')
