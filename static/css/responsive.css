@@ -161,6 +161,14 @@
   .app-main {
     grid-column: 2;
   }
+  .calendar-view-day.is-grid {
+    grid-template-columns:
+      var(--width-hour-axis)
+      minmax(0, var(--width-day-list));
+  }
+  .calendar-view-day.is-grid .day-section .calendar-event-item > .event-card {
+    inset-inline-start: calc(100% + var(--space-xs));
+  }
   html.js-enabled .nav-flyout {
     margin-inline: calc(-1 * var(--space-sm));
     padding-inline: var(--space-sm);

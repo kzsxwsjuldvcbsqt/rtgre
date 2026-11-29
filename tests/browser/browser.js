@@ -480,9 +480,10 @@
     assert(
       gridItems[0].classList.contains("is-pinned") &&
         pinnedCard.width > 100 &&
-        pinnedCard.left >= pinnedBlock.left &&
-        pinnedCard.right <= pinnedBlock.right,
-      "Clicking a day grid block opens its detail card inside the block",
+        pinnedCard.left >= pinnedBlock.right &&
+        pinnedCard.right <= dayGrid.contentWindow.innerWidth &&
+        pinnedBlock.width < dayGrid.contentWindow.innerWidth / 2,
+      "The day grid keeps a readable column and opens the detail card beside the block",
     );
     dayGrid.remove();
     const malformed = await frame("classes/b3cya/index.html#search=%");
