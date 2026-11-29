@@ -119,6 +119,9 @@
     "alternate_date_window_days": 7
   },
   "stale_after_hours": 12,
+  "navigation": {
+    "panel_close_delay_ms": 300
+  },
   "shortcuts": {
     "today": "a",
     "reset": "r",

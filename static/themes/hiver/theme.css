@@ -86,9 +86,6 @@
         transparent
       );
     }
-    [data-theme="hiver"] .app-nav-classes a[aria-current="page"] {
-      color: var(--color-navbar-text);
-    }
   }
   @media screen and (prefers-reduced-motion: reduce) {
     [data-theme="hiver"] .app-sidebar::after {

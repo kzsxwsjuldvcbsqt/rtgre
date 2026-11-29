@@ -59,9 +59,6 @@
         var(--vice-cover) var(--vice-cover-focus) / cover no-repeat
           var(--vice-cover-tint);
     }
-    [data-theme="vice"] .app-nav-classes a[aria-current="page"] {
-      color: var(--color-navbar-text);
-    }
     [data-theme="vice"] .app-sidebar-head {
       position: relative;
     }

@@ -114,6 +114,12 @@
     justify-content: space-between;
     padding-block-end: var(--space-xs);
   }
+  .nav-class .nav-flyout-toggle .icon {
+    transform: rotate(90deg);
+  }
+  .nav-class .nav-flyout-toggle[aria-expanded="true"] .icon {
+    transform: rotate(-90deg);
+  }
   .app-backdrop:not([hidden]) {
     position: fixed;
     inset: 0;

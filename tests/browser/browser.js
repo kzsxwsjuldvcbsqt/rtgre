@@ -661,23 +661,60 @@
       ww = wide.contentWindow;
     const shownIn = (view, element) =>
       view.getComputedStyle(element).display !== "none";
-    const flyoutToggle = wd.querySelector(".nav-flyout-toggle");
+    const togglerOf = (panel) =>
+      panel.ownerDocument.querySelector(`[aria-controls="${panel.id}"]`);
+    const sidebarEdge = wd
+      .getElementById("app-sidebar")
+      .getBoundingClientRect().right;
     const flyoutLinks = wd.getElementById("app-nav-links");
+    const flyoutToggle = togglerOf(flyoutLinks);
+    const classPanel = wd.getElementById("app-nav-classes");
+    const classToggle = togglerOf(classPanel);
     assert(
       shownIn(ww, flyoutToggle) &&
         !shownIn(ww, flyoutLinks) &&
-        ww.getComputedStyle(wd.querySelector(".app-nav-classes")).display ===
-          "grid" &&
         wd.querySelector(".app-nav-foot").getBoundingClientRect().bottom <=
           ww.innerHeight,
       "The sidebar keeps its foot in view and folds the external links",
     );
+    assert(
+      shownIn(ww, classToggle) &&
+        classToggle.textContent.includes("B3cyA") &&
+        !shownIn(ww, classPanel),
+      "The sidebar shows the current class only",
+    );
+    const classFlyout = classToggle.closest("[data-flyout]");
+    const pointer = (type) =>
+      classFlyout.dispatchEvent(new ww.MouseEvent(type));
+    pointer("mouseenter");
+    pointer("mouseleave");
+    assert(
+      shownIn(ww, classPanel) &&
+        classPanel.getBoundingClientRect().left <=
+          classFlyout.getBoundingClientRect().right,
+      "The panel of classes opens on hover, touches its row and waits before closing",
+    );
+    classToggle.click();
+    pointer("mouseleave");
+    assert(
+      classToggle.getAttribute("aria-expanded") === "true" &&
+        shownIn(ww, classPanel) &&
+        classPanel.getBoundingClientRect().left >= sidebarEdge - 1 &&
+        classPanel.querySelectorAll("a").length > 1 &&
+        classPanel.querySelectorAll('a[aria-current="page"]').length === 1,
+      "A click keeps the panel of classes open beside the sidebar",
+    );
+    wd.dispatchEvent(
+      new ww.KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    assert(!shownIn(ww, classPanel), "Escape closes the panel of classes");
+    classToggle.click();
     flyoutToggle.click();
     assert(
       flyoutToggle.getAttribute("aria-expanded") === "true" &&
         shownIn(ww, flyoutLinks) &&
-        flyoutLinks.getBoundingClientRect().left >=
-          wd.getElementById("app-sidebar").getBoundingClientRect().right - 1 &&
+        !shownIn(ww, classPanel) &&
+        flyoutLinks.getBoundingClientRect().left >= sidebarEdge - 1 &&
         flyoutLinks.getBoundingClientRect().bottom <= ww.innerHeight,
       "External links open in a panel beside the sidebar",
     );
@@ -692,18 +729,28 @@
       "classes/b3cya/index.html#view=week&date=2026-09-08",
       390,
     );
-    drawer.contentDocument.querySelector(".nav-burger").click();
+    const dd = drawer.contentDocument,
+      dw = drawer.contentWindow;
+    const drawerLinks = dd.getElementById("app-nav-links");
+    const drawerClasses = dd.getElementById("app-nav-classes");
+    dd.querySelector(".nav-burger").click();
     assert(
-      shownIn(
-        drawer.contentWindow,
-        drawer.contentDocument.getElementById("app-nav-links"),
-      ) &&
-        !shownIn(
-          drawer.contentWindow,
-          drawer.contentDocument.querySelector(".nav-flyout-toggle"),
-        ),
+      shownIn(dw, drawerLinks) && !shownIn(dw, togglerOf(drawerLinks)),
       "The drawer lists the external links without a panel",
     );
+    assert(
+      shownIn(dw, togglerOf(drawerClasses)) && !shownIn(dw, drawerClasses),
+      "The drawer shows the current class only",
+    );
+    togglerOf(drawerClasses).click();
+    assert(
+      shownIn(dw, drawerClasses) &&
+        drawerClasses.getBoundingClientRect().right <=
+          dd.getElementById("app-sidebar").getBoundingClientRect().right,
+      "The drawer unfolds the other classes in place",
+    );
+    togglerOf(drawerClasses).click();
+    assert(!shownIn(dw, drawerClasses), "The drawer folds the classes again");
     drawer.remove();
     const settings = await frame("classes/b3cya/reglages.html", 1440);
     const sd = settings.contentDocument;

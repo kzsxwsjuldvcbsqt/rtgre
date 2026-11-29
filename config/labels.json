@@ -11,6 +11,7 @@
   "sections": {
     "navigation": "Sections",
     "classes_heading": "Classes",
+    "class_switch": "Changer de classe :",
     "external_heading": "Liens",
     "breadcrumb": "Fil d’Ariane",
     "menu_open": "Ouvrir le menu",
