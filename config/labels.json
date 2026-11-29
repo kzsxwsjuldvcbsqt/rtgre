@@ -246,8 +246,8 @@
     "search": "Aller à la recherche"
   },
   "feeds": {
-    "calendar_name": "{site} {class}",
-    "evaluations_name": "{site} {class} · Évaluations",
+    "calendar_name": "{program} {class}",
+    "evaluations_name": "{program} {class} · Évaluations",
     "evaluation_summary": "{category} · {name}",
     "teachers": "Avec {names}",
     "groups": "Groupes : {names}",
