@@ -212,9 +212,11 @@
     "feedback_link": "GitHub"
   },
   "page_404": {
-    "title": "Page non trouvée",
-    "description": "La page demandée n'existe pas ou a été déplacée.",
-    "home_link": "Retour à l'accueil"
+    "title": "Page introuvable",
+    "eyebrow": "Erreur 404",
+    "heading": "Cette page n'existe pas",
+    "description": "L'adresse est peut-être incomplète, ou la page a changé de place.",
+    "home_link": "Voir l'emploi du temps"
   },
   "periods": {
     "upcoming": "À venir",

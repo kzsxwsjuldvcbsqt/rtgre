@@ -16,6 +16,7 @@
 @import url("calendar.css") layer(components);
 @import url("grades.css") layer(components);
 @import url("boxes.css") layer(components);
+@import url("center.css") layer(components);
 @import url("picker.css") layer(components);
 @import url("states.css") layer(states);
 @import url("responsive.css") layer(responsive);

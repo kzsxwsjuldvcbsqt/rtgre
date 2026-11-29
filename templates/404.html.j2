@@ -1,38 +1,15 @@
-<!DOCTYPE html>
-<html lang="{{ site.language }}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="{{ content_security_policy }}">
-<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
-{% for icon in favicons %}
-<link rel="{{ icon.rel }}"{% if icon.type %} type="{{ icon.type }}"{% endif %} href="{{ get_404_url('static/' ~ icon.filename) }}">
-{% endfor %}
-<title>{{ labels.page_404.title }} - {{ site.title }}</title>
-<link rel="stylesheet" href="{{ get_404_url('static/' ~ site.stylesheet) }}">
-</head>
-<body class="app">
-<aside class="app-sidebar">
-<div class="app-sidebar-head">
-<p class="app-brand">{{ site.title }}</p>
-</div>
-</aside>
-<div class="app-main">
-<div class="app-topbar">
-<header class="app-topbar-main">
-<h1>{{ labels.page_404.title }}</h1>
-</header>
-</div>
-<main class="site-main">
-<div class="page-container">
+{% extends "base.html.j2" %}
+{% from "_nav.html.j2" import app_sidebar, app_topbar %}
+{% block title %}{{ labels.page_404.title }} - {{ site.title }}{% endblock %}
+{% block sidebar %}{{ app_sidebar(sections, none, none, none, url_for, labels, site) }}{% endblock %}
+{% block topbar %}{{ app_topbar([], labels.page_404.title, labels, url_for, site) }}{% endblock %}
+{% block content %}
+<div class="page-container center-page">
+<div class="center-message">
+<p class="center-eyebrow">{{ labels.page_404.eyebrow }}</p>
+<h2 class="center-title">{{ labels.page_404.heading }}</h2>
 <p>{{ labels.page_404.description }}</p>
-<p><a href="{{ get_404_url('index.html') }}">{{ labels.page_404.home_link }}</a></p>
+<a class="btn btn-primary" href="{{ url_for('index.html') }}">{{ labels.page_404.home_link }}</a>
 </div>
-</main>
-<footer class="app-footnote">
-<span>{{ site.subtitle }}{{ labels.list_separator }}{{ labels.unofficial_notice }}</span>
-<span>{{ labels.footer.generated_at }} {{ generated_at }}</span>
-</footer>
 </div>
-</body>
-</html>
+{% endblock %}

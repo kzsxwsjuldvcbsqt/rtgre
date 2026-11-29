@@ -227,7 +227,7 @@ def render_site(
         sections=app_config.sections,
         favicons=active_favicons,
         generated_at=now_str,
-        get_404_url=lambda target: get_404_url(target, base_path),
+        url_for=lambda target: get_404_url(target, base_path),
     )
     with open(out_path / "404.html", "w", encoding="utf-8") as f:
         f.write(html_404)

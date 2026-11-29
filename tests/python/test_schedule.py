@@ -920,6 +920,15 @@ class ScheduleTests(unittest.TestCase):
             self.assertEqual((target / "index.html").read_bytes(), original)
             self.assertFalse((project / ".site-output-previous").exists())
 
+    def test_not_found_page_shares_the_site_shell_with_absolute_addresses(self):
+        with tempfile.TemporaryDirectory() as directory:
+            render_site(self.config, {}, output_dir=directory, base_path="/project/")
+            html = (Path(directory) / "404.html").read_text()
+        self.assertIn('<script src="/project/static/js/boot.js"', html)
+        self.assertIn('class="app-nav-foot"', html)
+        self.assertIn('<a class="btn btn-primary" href="/project/index.html">', html)
+        self.assertNotRegex(html, r'(?:href|src)="(?!/project/|https?://|#)')
+
     def test_site_references_include_assets_queries_fragments_and_base_path(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
