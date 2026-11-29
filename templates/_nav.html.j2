@@ -51,6 +51,7 @@
 <li><a href="{{ url_for(('classes/' ~ class_config.id ~ '/' if class_config else '') ~ sec.file) }}"{% if sec.id == current_id %} aria-current="page"{% endif %}>{{ icon(sec.icon ~ (site.icons.current_suffix if sec.id == current_id else ''), site.icons) }}<span>{{ sec.label }}</span></a></li>
 {% endif %}
 {% endfor %}
+<li class="app-nav-fresh js-only" data-fresh="{{ generated_iso }}" data-label="{{ labels.footer.fresh }}" data-label-now="{{ labels.footer.fresh_now }}"></li>
 </ul>
 </nav>
 </aside>

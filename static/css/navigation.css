@@ -97,6 +97,11 @@ html.js-enabled .nav-class:not(.is-open) .nav-flyout-panel {
 html.js-enabled .app-nav .nav-class .nav-flyout-toggle {
   display: flex;
 }
+.app-nav-fresh {
+  padding: var(--space-xs) var(--space-sm) 0;
+  color: var(--color-navbar-faint);
+  font-size: var(--text-xs);
+}
 .app-nav .app-nav-foot {
   flex: none;
   margin-inline: calc(-1 * var(--space-sm));

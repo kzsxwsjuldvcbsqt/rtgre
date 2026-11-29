@@ -280,6 +280,8 @@
   },
   "footer": {
     "generated_at": "Données mises à jour le",
+    "fresh": "Données à jour {delay}",
+    "fresh_now": "Données à jour à l'instant",
     "stale_notice": "Les données n'ont pas été mises à jour depuis {hours} heures : vérifie sur l'ADE avant de te déplacer.",
     "time_connector": "à"
   },
