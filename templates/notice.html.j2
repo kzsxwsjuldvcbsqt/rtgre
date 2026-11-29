@@ -5,20 +5,33 @@
 {% block sidebar %}{{ app_sidebar(sections, 'notice', class_config, section_files.notice, url_for, labels, site) }}{% endblock %}
 {% block topbar %}{% if class_config %}{{ app_topbar([(class_config.label, url_for('classes/' ~ class_config.id ~ '/' ~ section_files.calendar))], labels.notice.title, labels, url_for, site, class_config.label) }}{% else %}{{ app_topbar([(labels.index.heading, url_for('index.html'))], labels.notice.title, labels, url_for, site) }}{% endif %}{% endblock %}
 {% block content %}
-<div class="page-container">
-<div class="text-block">
-<p>{{ labels.notice.p1 }}</p>
-<p>{{ labels.notice.p2 }}</p>
-<p>{{ labels.notice.p3 }}</p>
-<p>{{ labels.notice.p4 }}</p>
-<p>{{ labels.notice.p5 }}</p>
-<p>{{ labels.notice.p6 }}</p>
-<p>{{ labels.notice.p6_server }}</p>
+<div class="page-container text-block">
+<section class="data-box">
+<header class="data-box-head"><h2>{{ labels.notice.site_title }}</h2></header>
+<ul class="box-list">
+<li class="box-row setting-row"><span class="box-row-main"><span class="setting-name">{{ labels.notice.unofficial_name }}</span><span class="setting-help">{{ labels.notice.unofficial_text }}</span></span></li>
+<li class="box-row setting-row"><span class="box-row-main"><span class="setting-name">{{ labels.notice.code_name }}</span><span class="setting-help">{{ labels.notice.code_text }} <a href="{{ site.github_url }}" target="_blank" rel="noopener noreferrer" class="external-link" data-umami-event="Lien externe" data-umami-event-cible="GitHub">{{ labels.notice.code_link }}{{ icon('link-external', site.icons, 'icon-sm') }}</a></span></span></li>
+<li class="box-row setting-row"><span class="box-row-main"><span class="setting-name">{{ labels.notice.feedback_name }}</span><span class="setting-help">{{ labels.notice.feedback_text }} <a href="{{ site.feedback_url }}" target="_blank" rel="noopener noreferrer" class="external-link" data-umami-event="Lien externe" data-umami-event-cible="Signalement">{{ labels.notice.feedback_link }}{{ icon('link-external', site.icons, 'icon-sm') }}</a></span></span></li>
+</ul>
+</section>
+<section class="data-box">
+<header class="data-box-head"><h2>{{ labels.notice.data_title }}</h2></header>
+<ul class="box-list">
+<li class="box-row setting-row"><span class="box-row-main"><span class="setting-name">{{ labels.notice.schedule_name }}</span><span class="setting-help">{{ labels.notice.schedule_text }}</span></span></li>
+<li class="box-row setting-row"><span class="box-row-main"><span class="setting-name">{{ labels.notice.teachers_name }}</span><span class="setting-help">{{ labels.notice.teachers_text }}</span></span></li>
+<li class="box-row setting-row"><span class="box-row-main"><span class="setting-name">{{ labels.notice.public_name }}</span><span class="setting-help">{{ labels.notice.public_text }}</span></span></li>
+</ul>
+</section>
+<section class="data-box">
+<header class="data-box-head"><h2>{{ labels.notice.privacy_title }}</h2></header>
+<ul class="box-list">
+<li class="box-row setting-row"><span class="box-row-main"><span class="setting-name">{{ labels.notice.grades_name }}</span><span class="setting-help">{{ labels.notice.grades_text }}</span></span></li>
+<li class="box-row setting-row"><span class="box-row-main"><span class="setting-name">{{ labels.notice.indexing_name }}</span><span class="setting-help">{{ labels.notice.indexing_text }}</span></span></li>
+<li class="box-row setting-row"><span class="box-row-main"><span class="setting-name">{{ labels.notice.server_name }}</span><span class="setting-help">{{ labels.notice.server_text }}</span></span></li>
 {% if 'audience' in site %}
-<p>{{ labels.notice.p6_audience }} <a href="{{ url_for(('classes/' ~ class_config.id ~ '/' if class_config else '') ~ section_files.settings) }}#audience">{{ labels.notice.p6_audience_link }}</a>.</p>
+<li class="box-row setting-row"><span class="box-row-main"><span class="setting-name">{{ labels.notice.audience_name }}</span><span class="setting-help">{{ labels.notice.audience_text }} <a href="{{ url_for(('classes/' ~ class_config.id ~ '/' if class_config else '') ~ section_files.settings) }}#audience">{{ labels.notice.audience_link }}</a></span></span></li>
 {% endif %}
-<p>{{ labels.notice.p7 }} <a href="{{ site.github_url }}" target="_blank" rel="noopener noreferrer" class="external-link" data-umami-event="Lien externe" data-umami-event-cible="GitHub">{{ site.github_profile }}{{ icon('link-external', site.icons, 'icon-sm') }}</a>.</p>
-<p>{{ labels.notice.feedback }} <a href="{{ site.feedback_url }}" target="_blank" rel="noopener noreferrer" class="external-link" data-umami-event="Lien externe" data-umami-event-cible="Signalement">{{ labels.notice.feedback_link }}{{ icon('link-external', site.icons, 'icon-sm') }}</a>.</p>
-</div>
+</ul>
+</section>
 </div>
 {% endblock %}

@@ -791,7 +791,7 @@ class ScheduleTests(unittest.TestCase):
                     html = page.read_text()
                     self.assertNotIn("data-color-scheme-choice", html)
                     self.assertEqual(
-                        str(escape(self.config.labels["notice"]["p6_audience"])) in html,
+                        str(escape(self.config.labels["notice"]["audience_text"])) in html,
                         configured,
                     )
                     self.assertEqual(f'{files["settings"]}#audience"' in html, configured)
