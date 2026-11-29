@@ -106,7 +106,7 @@ def render_site(
             raise ValueError(f"Theme stylesheet without its selector: {files['stylesheet']}")
         if theme["enabled"]:
             themes.append({**theme, "stylesheet": files["stylesheet"]})
-    seasonal_theme = active_theme(app_config.themes, today or now.date())
+    scheduled_theme = active_theme(app_config.themes, today or now.date())
 
     section_files = {section.id: section.file for section in app_config.sections if section.file}
     env.globals.update(
@@ -114,7 +114,7 @@ def render_site(
         themes=themes,
         theme_choices=app_config.themes["choices"],
         accents=app_config.themes["accents"],
-        seasonal_theme=seasonal_theme,
+        scheduled_theme=scheduled_theme,
         section_files=section_files,
         programs=app_config.programs,
         category_tones={

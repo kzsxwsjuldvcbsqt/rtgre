@@ -610,11 +610,11 @@
     const themed = (doc) => doc.documentElement.dataset.theme || "";
     const pressed = () =>
       sd.querySelector("[data-theme-choice] [aria-pressed='true']");
-    const [seasonalChoice, classicChoice, ...themeChoices] =
+    const [automaticChoice, classicChoice, ...themeChoices] =
       sd.querySelectorAll("[data-theme-choice] [data-value]");
-    const seasonalTheme = themed(sd);
+    const scheduledTheme = themed(sd);
     const chosenTheme = themeChoices[themeChoices.length - 1];
-    assert(pressed() === seasonalChoice, "Theme follows the season by default");
+    assert(pressed() === automaticChoice, "Theme is automatic by default");
     chosenTheme.click();
     assert(
       pressed() === chosenTheme && themed(sd) === chosenTheme.dataset.value,
@@ -669,10 +669,10 @@
       !("accent" in sd.documentElement.dataset),
       "The default colour leaves no mark",
     );
-    seasonalChoice.click();
+    automaticChoice.click();
     assert(
-      pressed() === seasonalChoice && themed(sd) === seasonalTheme,
-      "The seasonal choice restores the theme of the day",
+      pressed() === automaticChoice && themed(sd) === scheduledTheme,
+      "The automatic choice restores the scheduled theme",
     );
     settings.remove();
     assert(errors.length === 0, "No browser errors: " + errors.join(", "));

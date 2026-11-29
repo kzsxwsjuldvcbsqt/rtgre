@@ -53,21 +53,21 @@ document.documentElement.classList.add("js-enabled");
   );
   system.addEventListener("change", window.ColorScheme.refresh);
 
-  const SEASONAL = source.themeSeasonal;
+  const AUTOMATIC = source.themeAutomatic;
   const CLASSIC = source.themeClassic;
-  const seasonal = root.dataset.theme || CLASSIC;
+  const scheduled = root.dataset.theme || CLASSIC;
   const sheets = new Map();
   document.querySelectorAll("link[data-theme-id]").forEach(function (link) {
     sheets.set(link.dataset.themeId, link);
   });
   window.Theme = storedSetting(
     "theme",
-    SEASONAL,
+    AUTOMATIC,
     function (stored) {
       return stored === CLASSIC || sheets.has(stored);
     },
     function (chosen) {
-      const id = chosen === SEASONAL ? seasonal : chosen;
+      const id = chosen === AUTOMATIC ? scheduled : chosen;
       mark("theme", sheets.has(id) ? id : "");
     },
   );
