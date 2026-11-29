@@ -103,6 +103,8 @@
     "today_row": "Revenir à aujourd'hui",
     "prev_btn": "Précédent",
     "next_btn": "Suivant",
+    "picker_prev": "Mois précédent",
+    "picker_next": "Mois suivant",
     "toggle_controls": "Afficher ou masquer les filtres",
     "no_courses": "Aucun cours ce jour-là.",
     "no_courses_week": "Aucun cours cette semaine.",

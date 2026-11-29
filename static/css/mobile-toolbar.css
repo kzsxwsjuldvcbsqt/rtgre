@@ -63,8 +63,15 @@
     grid-column: 3;
     grid-row: 1;
   }
-  .cal-period {
-    display: contents;
+  .cal-nav-center .cal-period {
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .menu.cal-period > summary {
+    display: flex;
+    justify-content: center;
   }
   .cal-period-caret {
     display: none;
@@ -73,13 +80,8 @@
     font-size: var(--text-base);
     text-align: center;
     white-space: normal;
-    cursor: pointer;
   }
   .cal-nav-center #cal-prev-btn {
     grid-column: 1;
-  }
-  .cal-nav-center .cal-period-heading {
-    grid-column: 2;
-    grid-row: 1;
   }
 }
