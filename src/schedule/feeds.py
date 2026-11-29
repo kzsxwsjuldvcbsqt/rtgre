@@ -61,7 +61,7 @@ def write_class_feeds(
 ) -> None:
     settings = app_config.site["feeds"]
     labels = app_config.labels["feeds"]
-    names = {"site": app_config.site["title"], "class": class_config.label}
+    names = {"program": app_config.site["program"], "class": class_config.label}
     feeds = (
         (settings["calendar_file"], labels["calendar_name"], events),
         (
