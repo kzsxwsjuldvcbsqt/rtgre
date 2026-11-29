@@ -127,7 +127,7 @@
     "year_results": "Résultats",
     "year_results_query": "« {query} »",
     "year_results_module": "{code} - {label}",
-    "year_no_results": "Aucun cours ne correspond.",
+    "no_results": "Aucun cours ne correspond.",
     "day_title": "{day_name} {day_num} {month_name} {year}",
     "week_day_date": "{day_num} {month_name}",
     "week_title_eyebrow": "{prefix} {week}",

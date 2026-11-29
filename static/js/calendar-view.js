@@ -224,12 +224,13 @@
         dayRenderData.push(data);
       });
 
-      if (state.view === "week" && totalWeekItems === 0) {
-        const emptyWeekP = document.createElement("p");
-        emptyWeekP.className = "empty-state-message";
-        emptyWeekP.textContent = labels.no_courses_week;
-        emptyWeekP.setAttribute("data-date", formatISODate(daysToRender[0]));
-        viewContainer.appendChild(emptyWeekP);
+      if (totalWeekItems === 0) {
+        const empty = emptyState(
+          state.view === "week" ? labels.no_courses_week : labels.no_courses,
+          searchNorm,
+        );
+        empty.setAttribute("data-date", formatISODate(daysToRender[0]));
+        viewContainer.appendChild(empty);
         updateResultsCount(0);
         return;
       }
@@ -819,12 +820,37 @@
       });
     }
 
-    function renderYearView(events, searchNorm, dayNames, monthNames) {
-      const hasFilter = Boolean(
+    function filtering(searchNorm) {
+      return Boolean(
         state.evals ||
         state.withTeacher ||
         (searchNorm && searchNorm.length > 0),
       );
+    }
+
+    function emptyState(message, searchNorm) {
+      const filtered = filtering(searchNorm);
+      const box = element("div", "empty-state");
+      box.appendChild(
+        element(
+          "p",
+          "empty-state-message",
+          filtered ? labels.no_results : message,
+        ),
+      );
+      if (filtered) {
+        const reset = element("button", "btn", labels.reset_btn);
+        reset.type = "button";
+        reset.addEventListener("click", function () {
+          document.getElementById("cal-reset-btn").click();
+        });
+        box.appendChild(reset);
+      }
+      return box;
+    }
+
+    function renderYearView(events, searchNorm, dayNames, monthNames) {
+      const hasFilter = filtering(searchNorm);
       const eventsByDate = indexByDate(events);
       const today = todayIso();
       const months = element("div", "year-months");
@@ -862,9 +888,7 @@
       }
 
       if (hasFilter && total === 0) {
-        viewContainer.appendChild(
-          element("p", "empty-state-message", labels.year_no_results),
-        );
+        viewContainer.appendChild(emptyState("", searchNorm));
       } else if (hasFilter) {
         viewContainer.appendChild(
           yearResults(resultsTitle(searchNorm), total, sections),

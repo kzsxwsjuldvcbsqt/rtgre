@@ -87,6 +87,19 @@
   background: var(--color-danger-soft);
   color: var(--color-text);
 }
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  min-height: var(--height-empty-state);
+}
+.empty-state > .empty-state-message {
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-base);
+}
 .empty-state-message {
   max-width: none;
   margin-block: var(--space-md);
