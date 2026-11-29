@@ -596,7 +596,8 @@ a.year-day {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .event-summary .event-rooms {
+  .event-summary .event-rooms,
+  .event-summary .event-time-rest {
     display: none;
   }
 }

@@ -981,9 +981,12 @@
       const endSpan = document.createElement("span");
       endSpan.className = "event-time-end" + (isDayEnd ? " is-day-end" : "");
       endSpan.textContent = endTime;
+      const restSpan = document.createElement("span");
+      restSpan.className = "event-time-rest";
+      restSpan.appendChild(document.createTextNode(" - "));
+      restSpan.appendChild(endSpan);
       timeDiv.appendChild(startSpan);
-      timeDiv.appendChild(document.createTextNode(" - "));
-      timeDiv.appendChild(endSpan);
+      timeDiv.appendChild(restSpan);
       li.appendChild(timeDiv);
 
       const infoDiv = document.createElement("div");
