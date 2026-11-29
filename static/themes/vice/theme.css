@@ -5,8 +5,6 @@
       --vice-violet: #964dd2;
       --vice-magenta: #d82cd0;
       --vice-pink: #f453ba;
-      --vice-rose: #f36b91;
-      --vice-coral: #f28368;
       --vice-orange: #faa65d;
       --vice-cover: url("cover.webp");
       --vice-cover-tint: #c79abf;
@@ -14,9 +12,6 @@
       --vice-cover-focus: 58% 30%;
       --vice-cover-fade: 46%;
       --vice-cover-overlap: var(--space-2xl);
-      --vice-glow-height: 58%;
-      --vice-horizon: var(--space-md);
-      --vice-ink-shadow: 0 0.0625rem 0.125rem rgba(0, 0, 0, 0.4);
       --vice-line: 0.1875rem;
       --vice-drift: 14s;
       --vice-sunset: linear-gradient(
@@ -30,19 +25,6 @@
         var(--vice-magenta),
         var(--vice-violet),
         var(--vice-blue)
-      );
-      --vice-glow: linear-gradient(
-        to top,
-        var(--vice-orange) 0,
-        var(--vice-coral) calc(0.5 * var(--vice-horizon)),
-        var(--vice-rose) var(--vice-horizon),
-        var(--vice-pink) calc(4 * var(--vice-horizon)),
-        rgba(216, 44, 208, 0.82) 30%,
-        rgba(150, 77, 210, 0.62) 46%,
-        rgba(150, 77, 210, 0.4) 58%,
-        rgba(77, 98, 213, 0.24) 72%,
-        rgba(77, 98, 213, 0.1) 86%,
-        rgba(77, 98, 213, 0) 100%
       );
     }
     .theme-swatch[data-swatch="vice"] {
@@ -61,12 +43,6 @@
       --color-accent: #ff8fc0;
       --color-accent-emphasis: #ffb3d4;
     }
-    [data-theme="vice"] .app-sidebar,
-    .theme-swatch[data-swatch="vice"] .theme-swatch-nav {
-      background:
-        var(--vice-glow) bottom / 100% var(--vice-glow-height) no-repeat,
-        var(--classic-navbar);
-    }
     [data-theme="vice"] .app-sidebar::before,
     .theme-swatch[data-swatch="vice"] .theme-swatch-nav::before {
       content: "";
@@ -82,12 +58,6 @@
         ),
         var(--vice-cover) var(--vice-cover-focus) / cover no-repeat
           var(--vice-cover-tint);
-    }
-    [data-theme="vice"] .app-nav a {
-      text-shadow: var(--vice-ink-shadow);
-    }
-    [data-theme="vice"] .app-nav-classes a[aria-current="page"] {
-      color: var(--color-navbar-text);
     }
     [data-theme="vice"] .app-sidebar-head {
       position: relative;

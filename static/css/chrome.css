@@ -12,7 +12,7 @@
   gap: var(--space-md);
   height: 100dvh;
   padding: var(--space-md) var(--space-sm);
-  overflow-y: auto;
+  overflow: hidden;
   background: var(--color-navbar);
   color: var(--color-navbar-text);
 }

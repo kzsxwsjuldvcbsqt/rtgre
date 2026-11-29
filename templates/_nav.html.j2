@@ -6,7 +6,22 @@
 <button type="button" class="nav-close" aria-label="{{ labels.sections.menu_close }}">{{ icon('x', site.icons) }}</button>
 </div>
 <nav class="app-nav" aria-label="{{ labels.sections.navigation }}">
+<div class="app-nav-body">
 {% if class_config %}
+<div class="nav-flyout nav-class" data-flyout data-close-delay="{{ site.navigation.panel_close_delay_ms }}">
+<p class="app-nav-heading">{{ labels.sections.classes_heading }}</p>
+<button type="button" class="nav-flyout-toggle" aria-expanded="false" aria-controls="app-nav-classes"><span class="visually-hidden">{{ labels.sections.class_switch }}</span><span class="nav-class-name">{{ class_config.label }}</span>{{ icon('chevron-right', site.icons, 'icon-sm') }}</button>
+<div class="nav-flyout-panel" id="app-nav-classes">
+{% for prog in programs %}
+<p class="app-nav-group" id="app-nav-group-{{ prog.id }}">{{ prog.label }}</p>
+<ul class="app-nav-classes" aria-labelledby="app-nav-group-{{ prog.id }}">
+{% for cls in prog.classes %}
+<li><a href="{{ url_for('classes/' ~ cls.id ~ '/' ~ switch_file) }}"{% if cls.id == class_config.id %} aria-current="page"{% endif %}><span>{{ cls.label }}</span></a></li>
+{% endfor %}
+</ul>
+{% endfor %}
+</div>
+</div>
 <ul class="nav-menu">
 {% for sec in sections %}
 {% if sec.kind == 'internal' %}
@@ -15,24 +30,18 @@
 {% endfor %}
 </ul>
 {% endif %}
-{% if class_config %}
-<p class="app-nav-heading">{{ labels.sections.classes_heading }}</p>
-{% for prog in programs %}
-<ul class="app-nav-classes" aria-label="{{ prog.label }}">
-{% for cls in prog.classes %}
-<li><a href="{{ url_for('classes/' ~ cls.id ~ '/' ~ switch_file) }}"{% if cls.id == class_config.id %} aria-current="page"{% endif %}><span>{{ cls.label }}</span></a></li>
-{% endfor %}
-</ul>
-{% endfor %}
-{% endif %}
+<div class="nav-flyout" data-flyout data-close-delay="{{ site.navigation.panel_close_delay_ms }}">
 <p class="app-nav-heading">{{ labels.sections.external_heading }}</p>
-<ul class="app-nav-links">
+<button type="button" class="nav-flyout-toggle" aria-expanded="false" aria-controls="app-nav-links">{{ icon('link-external', site.icons) }}<span>{{ labels.sections.external_heading }}</span>{{ icon('chevron-right', site.icons, 'icon-sm') }}</button>
+<ul class="app-nav-links nav-flyout-panel" id="app-nav-links">
 {% for sec in sections %}
 {% if sec.kind == 'external' %}
 <li><a href="{{ sec.url }}" target="_blank" rel="noopener noreferrer" class="nav-external" data-umami-event="Lien externe" data-umami-event-cible="{{ sec.label }}"><span>{{ sec.label }}</span>{{ icon('link-external', site.icons, 'icon-sm') }}</a></li>
 {% endif %}
 {% endfor %}
 </ul>
+</div>
+</div>
 <ul class="app-nav-foot">
 {% if class_config %}
 <li class="nav-agenda"><a href="{{ url_for('classes/' ~ class_config.id ~ '/' ~ section_files.settings) }}#agenda">{{ icon('plus', site.icons) }}<span>{{ labels.feeds.add_btn }}</span></a></li>

@@ -3,8 +3,6 @@
     :root {
       --hiver-night: #0c1b31;
       --hiver-dusk: #1c3260;
-      --hiver-dusk-soft: rgba(28, 50, 96, 0.5);
-      --hiver-dusk-clear: rgba(28, 50, 96, 0);
       --hiver-twilight: #3a4d8c;
       --hiver-glacier: #5db3e6;
       --hiver-snow: #ffffff;
@@ -13,8 +11,6 @@
       --hiver-cover-ratio: 16 / 9;
       --hiver-cover-fade: 46%;
       --hiver-cover-overlap: var(--space-2xl);
-      --hiver-dusk-height: 52%;
-      --hiver-ink-shadow: 0 0.0625rem 0.125rem rgba(0, 0, 0, 0.4);
       --hiver-line: 0.1875rem;
       --hiver-snowfall: url("snow.svg");
       --hiver-snow-fade: 58%;
@@ -27,13 +23,6 @@
         var(--hiver-glow) 58%,
         var(--hiver-twilight) 78%,
         var(--hiver-night)
-      );
-      --hiver-dusk-glow: linear-gradient(
-        to top,
-        var(--hiver-twilight) 0,
-        var(--hiver-dusk) 46%,
-        var(--hiver-dusk-soft) 74%,
-        var(--hiver-dusk-clear) 100%
       );
     }
     .theme-swatch[data-swatch="hiver"] {
@@ -66,12 +55,8 @@
       --color-sae-5: #3f2530;
       --color-sae-6: #34311d;
     }
-    [data-theme="hiver"] .app-sidebar,
     .theme-swatch[data-swatch="hiver"] .theme-swatch-nav {
-      background:
-        var(--hiver-dusk-glow) bottom / 100% var(--hiver-dusk-height) no-repeat
-          local,
-        var(--hiver-night);
+      background: var(--hiver-night);
     }
     [data-theme="hiver"] .app-sidebar::before,
     .theme-swatch[data-swatch="hiver"] .theme-swatch-nav::before {
@@ -100,12 +85,6 @@
         var(--hiver-night) var(--hiver-snow-fade),
         transparent
       );
-    }
-    [data-theme="hiver"] .app-nav a {
-      text-shadow: var(--hiver-ink-shadow);
-    }
-    [data-theme="hiver"] .app-nav-classes a[aria-current="page"] {
-      color: var(--color-navbar-text);
     }
   }
   @media screen and (prefers-reduced-motion: reduce) {
