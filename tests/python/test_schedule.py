@@ -529,12 +529,18 @@ class ScheduleTests(unittest.TestCase):
             themed = render("2026-11-20")
             self.assertIn('<html lang="fr" data-theme="sample">', themed)
             self.assertIn(link, themed)
-            self.assertIn('data-swatch="sample"></span>Auto<', settings.read_text())
+            self.assertIn(
+                'data-swatch="sample"><span class="theme-swatch-nav"></span></span>Auto<',
+                settings.read_text(),
+            )
             self.assertIn("Sample actuellement", settings.read_text())
             plain = render("2026-11-21")
             self.assertIn('<html lang="fr">', plain)
             self.assertIn(link, plain)
-            self.assertIn('data-swatch="classic"></span>Auto<', settings.read_text())
+            self.assertIn(
+                'data-swatch="classic"><span class="theme-swatch-nav"></span></span>Auto<',
+                settings.read_text(),
+            )
             self.assertIn("Aucun actuellement", settings.read_text())
             for html in (plain, settings.read_text()):
                 self.assertNotIn("retired", html)

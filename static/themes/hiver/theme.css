@@ -39,12 +39,6 @@
     .theme-swatch[data-swatch="hiver"] {
       --swatch-highlight: var(--hiver-glacier);
     }
-    .theme-swatch[data-swatch="hiver"]::before {
-      background:
-        var(--hiver-dusk-glow) bottom / 100% var(--hiver-dusk-height) no-repeat,
-        var(--hiver-cover) top / 100% auto no-repeat,
-        var(--hiver-night);
-    }
     :root[data-theme="hiver"] {
       --color-navbar: var(--hiver-night);
       --color-highlight: var(--hiver-glacier);
@@ -72,13 +66,15 @@
       --color-sae-5: #3f2530;
       --color-sae-6: #34311d;
     }
-    [data-theme="hiver"] .app-sidebar {
+    [data-theme="hiver"] .app-sidebar,
+    .theme-swatch[data-swatch="hiver"] .theme-swatch-nav {
       background:
         var(--hiver-dusk-glow) bottom / 100% var(--hiver-dusk-height) no-repeat
           local,
-        var(--color-navbar);
+        var(--hiver-night);
     }
-    [data-theme="hiver"] .app-sidebar::before {
+    [data-theme="hiver"] .app-sidebar::before,
+    .theme-swatch[data-swatch="hiver"] .theme-swatch-nav::before {
       content: "";
       flex: none;
       aspect-ratio: var(--hiver-cover-ratio);
@@ -87,7 +83,7 @@
       background:
         linear-gradient(
           to top,
-          var(--color-navbar),
+          var(--hiver-night),
           transparent var(--hiver-cover-fade)
         ),
         var(--hiver-cover) center / cover no-repeat var(--hiver-dusk);

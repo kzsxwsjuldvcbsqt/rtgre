@@ -54,6 +54,9 @@
   .tile-choice {
     width: auto;
   }
+  .theme-swatch {
+    --swatch-scale: var(--scale-swatch-nav-compact);
+  }
   .order-slot {
     flex-wrap: wrap;
     gap: var(--space-2xs) var(--space-sm);
