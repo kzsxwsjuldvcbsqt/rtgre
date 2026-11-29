@@ -114,26 +114,6 @@
     justify-content: space-between;
     padding-block-end: var(--space-xs);
   }
-  .app-nav .app-nav-classes {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-2xs);
-    padding-inline: var(--space-sm);
-  }
-  .app-nav-classes + .app-nav-classes {
-    margin-block-start: var(--space-2xs);
-  }
-  .app-nav-classes + .app-nav-classes::before {
-    content: none;
-  }
-  .app-nav-classes a {
-    justify-content: center;
-    padding-inline: 0;
-    border: var(--rule-width) solid var(--color-navbar-divider);
-  }
-  .app-nav-classes a[aria-current="page"] {
-    border-color: var(--color-highlight);
-  }
   .app-backdrop:not([hidden]) {
     position: fixed;
     inset: 0;

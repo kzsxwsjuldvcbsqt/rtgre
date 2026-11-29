@@ -165,6 +165,45 @@
   .app-main {
     grid-column: 2;
   }
+  html.js-enabled .nav-flyout {
+    margin: var(--space-md) calc(-1 * var(--space-sm)) 0;
+    padding: var(--space-md) var(--space-sm) 0;
+    border-block-start: var(--rule-width) solid var(--color-navbar-divider);
+  }
+  html.js-enabled .nav-flyout > .app-nav-heading {
+    display: none;
+  }
+  html.js-enabled .app-nav .nav-flyout-toggle {
+    display: flex;
+    width: 100%;
+    border: 0;
+    background: transparent;
+  }
+  html.js-enabled .nav-flyout-toggle .icon-sm {
+    margin-inline-start: auto;
+  }
+  html.js-enabled .nav-flyout:is(:hover, .is-open) .nav-flyout-toggle {
+    background: var(--color-navbar-active);
+    color: var(--color-navbar-text);
+  }
+  html.js-enabled .nav-flyout .app-nav-links {
+    position: fixed;
+    inset-inline-start: var(--width-app-sidebar);
+    display: none;
+    margin-block-start: calc(
+      -1 * var(--control-height) - var(--flyout-shift, 0px)
+    );
+    min-width: var(--menu-min-width);
+    padding: var(--space-2xs);
+    border: var(--rule-width) solid var(--color-navbar-divider);
+    border-inline-start: 0;
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    background: var(--color-navbar);
+    box-shadow: var(--shadow-menu);
+  }
+  html.js-enabled .nav-flyout:is(:hover, .is-open) .app-nav-links {
+    display: flex;
+  }
 }
 
 .app:has(:where(.page-band, .filter-bar > .filter-panel:not([hidden])))

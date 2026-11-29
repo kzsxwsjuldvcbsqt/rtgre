@@ -13,7 +13,6 @@
       --hiver-cover-ratio: 16 / 9;
       --hiver-cover-fade: 46%;
       --hiver-cover-overlap: var(--space-2xl);
-      --hiver-dusk-height: 52%;
       --hiver-ink-shadow: 0 0.0625rem 0.125rem rgba(0, 0, 0, 0.4);
       --hiver-line: 0.1875rem;
       --hiver-snowfall: url("snow.svg");
@@ -66,12 +65,12 @@
       --color-sae-5: #3f2530;
       --color-sae-6: #34311d;
     }
-    [data-theme="hiver"] .app-sidebar,
     .theme-swatch[data-swatch="hiver"] .theme-swatch-nav {
-      background:
-        var(--hiver-dusk-glow) bottom / 100% var(--hiver-dusk-height) no-repeat
-          local,
-        var(--hiver-night);
+      background: var(--hiver-night);
+    }
+    [data-theme="hiver"] .app-nav-body::after,
+    .theme-swatch[data-swatch="hiver"] .theme-swatch-nav::after {
+      background: var(--hiver-dusk-glow);
     }
     [data-theme="hiver"] .app-sidebar::before,
     .theme-swatch[data-swatch="hiver"] .theme-swatch-nav::before {
@@ -101,7 +100,7 @@
         transparent
       );
     }
-    [data-theme="hiver"] .app-nav a {
+    [data-theme="hiver"] .app-nav :is(a, button) {
       text-shadow: var(--hiver-ink-shadow);
     }
     [data-theme="hiver"] .app-nav-classes a[aria-current="page"] {

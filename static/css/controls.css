@@ -247,11 +247,16 @@ kbd {
   flex-direction: column;
   width: var(--width-app-sidebar);
   height: calc(100% / var(--swatch-scale));
-  padding: var(--space-md) var(--space-sm);
+  padding: var(--space-md) var(--space-sm) var(--height-swatch-dock);
   overflow: hidden;
   background: var(--classic-navbar);
   transform: scale(var(--swatch-scale));
   transform-origin: 0 0;
+}
+.theme-swatch-nav::after {
+  content: "";
+  flex: 1;
+  margin: var(--height-swatch-content) calc(-1 * var(--space-sm)) 0;
 }
 .theme-swatch::after {
   content: "";

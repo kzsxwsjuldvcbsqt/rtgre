@@ -28,6 +28,7 @@ select:disabled {
   .app-nav a:hover {
     text-decoration: none;
   }
+  .nav-flyout-toggle:hover,
   .app-nav a:not([aria-current="page"]):hover {
     background: var(--color-navbar-active);
     color: var(--color-navbar-text);
@@ -56,7 +57,8 @@ select:disabled {
       .heading-toggle-btn,
       .picker-back,
       .segmented button,
-      .tile-choice
+      .tile-choice,
+      .nav-flyout-toggle
     ),
   select:hover:not(:disabled):not(:focus):not([aria-invalid="true"]),
   input:hover:not(:disabled):not(:focus):not([aria-invalid="true"]),

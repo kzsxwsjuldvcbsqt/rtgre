@@ -653,6 +653,58 @@
       "On a phone the date picker lives in the filter sheet",
     );
     pocket.remove();
+    const wide = await frame(
+      "classes/b3cya/index.html#view=week&date=2026-09-08",
+      1440,
+    );
+    const wd = wide.contentDocument,
+      ww = wide.contentWindow;
+    const shownIn = (view, element) =>
+      view.getComputedStyle(element).display !== "none";
+    const flyoutToggle = wd.querySelector(".nav-flyout-toggle");
+    const flyoutLinks = wd.getElementById("app-nav-links");
+    assert(
+      shownIn(ww, flyoutToggle) &&
+        !shownIn(ww, flyoutLinks) &&
+        ww.getComputedStyle(wd.querySelector(".app-nav-classes")).display ===
+          "grid" &&
+        wd.querySelector(".app-nav-foot").getBoundingClientRect().bottom <=
+          ww.innerHeight,
+      "The sidebar keeps its foot in view and folds the external links",
+    );
+    flyoutToggle.click();
+    assert(
+      flyoutToggle.getAttribute("aria-expanded") === "true" &&
+        shownIn(ww, flyoutLinks) &&
+        flyoutLinks.getBoundingClientRect().left >=
+          wd.getElementById("app-sidebar").getBoundingClientRect().right - 1 &&
+        flyoutLinks.getBoundingClientRect().bottom <= ww.innerHeight,
+      "External links open in a panel beside the sidebar",
+    );
+    wd.querySelector(".site-main").click();
+    assert(
+      flyoutToggle.getAttribute("aria-expanded") === "false" &&
+        !shownIn(ww, flyoutLinks),
+      "A click elsewhere closes the panel of external links",
+    );
+    wide.remove();
+    const drawer = await frame(
+      "classes/b3cya/index.html#view=week&date=2026-09-08",
+      390,
+    );
+    drawer.contentDocument.querySelector(".nav-burger").click();
+    assert(
+      shownIn(
+        drawer.contentWindow,
+        drawer.contentDocument.getElementById("app-nav-links"),
+      ) &&
+        !shownIn(
+          drawer.contentWindow,
+          drawer.contentDocument.querySelector(".nav-flyout-toggle"),
+        ),
+      "The drawer lists the external links without a panel",
+    );
+    drawer.remove();
     const settings = await frame("classes/b3cya/reglages.html", 1440);
     const sd = settings.contentDocument;
     const themed = (doc) => doc.documentElement.dataset.theme || "";

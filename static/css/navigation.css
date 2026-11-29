@@ -4,6 +4,20 @@
   flex-direction: column;
   min-height: 0;
 }
+.app-nav-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin-inline: calc(-1 * var(--space-sm));
+  padding: 0 var(--space-sm) var(--space-md);
+  overflow-y: auto;
+}
+.app-nav-body::after {
+  content: "";
+  flex: 1;
+  margin: 0 calc(-1 * var(--space-sm)) calc(-1 * var(--space-md));
+}
 .app-nav ul {
   display: flex;
   flex-direction: column;
@@ -12,7 +26,7 @@
   padding: 0;
   list-style: none;
 }
-.app-nav a {
+.app-nav :is(a, .nav-flyout-toggle) {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
@@ -24,11 +38,11 @@
   font-weight: var(--weight-medium);
   white-space: nowrap;
 }
-.app-nav a .icon:not(.icon-sm) {
+.app-nav :is(a, .nav-flyout-toggle) .icon:not(.icon-sm) {
   inline-size: var(--icon-size-nav);
   block-size: var(--icon-size-nav);
 }
-.app-nav a .icon {
+.app-nav :is(a, .nav-flyout-toggle) .icon {
   flex: none;
   color: var(--color-navbar-faint);
 }
@@ -56,16 +70,31 @@
   padding-block-start: 0;
   border-block-start: 0;
 }
-.app-nav-classes + .app-nav-classes::before {
-  content: "";
-  margin: var(--space-xs) var(--space-sm);
-  border-block-start: var(--rule-width) solid var(--color-navbar-divider);
+.app-nav .app-nav-classes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2xs);
+  padding-inline: var(--space-sm);
+}
+.app-nav-classes + .app-nav-classes {
+  margin-block-start: var(--space-2xs);
+}
+.app-nav-classes a {
+  justify-content: center;
+  padding-inline: 0;
+  border: var(--rule-width) solid var(--color-navbar-divider);
+}
+.app-nav-classes a[aria-current="page"] {
+  border-color: var(--color-highlight);
+}
+.app-nav .nav-flyout-toggle {
+  display: none;
 }
 .app-nav-links a {
   justify-content: space-between;
 }
 .app-nav .app-nav-foot {
-  margin-block-start: auto;
+  flex: none;
   margin-inline: calc(-1 * var(--space-sm));
   padding: var(--space-sm) var(--space-sm) 0;
   border-block-start: var(--rule-width) solid var(--color-navbar-divider);
