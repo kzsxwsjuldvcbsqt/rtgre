@@ -138,9 +138,10 @@
   font-weight: var(--weight-semibold);
 }
 .grades-table .grade-input {
-  border-color: transparent;
+  border-color: var(--color-border-muted);
   background: transparent;
 }
+.grades-table tr:hover .grade-input,
 .grades-table .grade-input:focus,
 .grades-table .grade-input[aria-invalid="true"] {
   border-color: var(--color-field-border);

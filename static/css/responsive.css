@@ -134,10 +134,6 @@
   .toggle-pill:has(input:checked) .icon {
     display: none;
   }
-  .filter-form label:has(input:not(:checked)),
-  .toggle-pill:has(input:not(:checked)) {
-    border-style: dashed;
-  }
   .has-filter-bar .results-count {
     display: flex;
     align-self: flex-start;
@@ -164,6 +160,14 @@
   }
   .app-main {
     grid-column: 2;
+  }
+  .calendar-view-day.is-grid {
+    grid-template-columns:
+      var(--width-hour-axis)
+      minmax(0, var(--width-day-list));
+  }
+  .calendar-view-day.is-grid .day-section .calendar-event-item > .event-card {
+    inset-inline-start: calc(100% + var(--space-xs));
   }
   html.js-enabled .nav-flyout {
     margin-inline: calc(-1 * var(--space-sm));

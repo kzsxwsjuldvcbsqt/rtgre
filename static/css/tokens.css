@@ -116,7 +116,8 @@
   --width-drawer: min(20rem, calc(100vw - var(--touch-target)));
   --height-sheet: 85dvh;
   --width-app-sidebar: 15rem;
-  --width-picker: 28rem;
+  --width-center-content: 28rem;
+  --height-empty-state: 20rem;
   --height-picker-option: 3.5rem;
   --picker-slide: 2.5rem;
   --width-toolbar-search: 13rem;

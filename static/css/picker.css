@@ -1,28 +1,8 @@
-.site-main:has(.class-picker-page) {
-  display: flex;
-  flex-direction: column;
-}
-.class-picker-page {
-  flex: 1;
-  display: grid;
-  place-items: center;
-}
 .class-picker {
-  width: min(100%, var(--width-picker));
+  width: min(100%, var(--width-center-content));
 }
 .picker-step + .picker-step {
   margin-block-start: var(--space-2xl);
-}
-.picker-progress {
-  margin: 0 auto var(--space-2xs);
-  color: var(--color-text-faint);
-  font-size: var(--text-sm);
-  text-align: center;
-}
-.picker-title {
-  margin: 0 0 var(--space-lg);
-  font-size: var(--text-lg);
-  text-align: center;
 }
 .picker-options {
   display: flex;

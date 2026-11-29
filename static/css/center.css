@@ -1,0 +1,35 @@
+.site-main:has(.center-page) {
+  display: flex;
+  flex-direction: column;
+}
+.center-page {
+  flex: 1;
+  display: grid;
+  place-items: center;
+}
+.center-eyebrow {
+  margin: 0 auto var(--space-2xs);
+  color: var(--color-text-faint);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+.center-title {
+  margin: 0 0 var(--space-lg);
+  font-size: var(--text-lg);
+  text-align: center;
+}
+.center-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, var(--width-center-content));
+  text-align: center;
+}
+.center-message .center-title {
+  margin-block-end: var(--space-xs);
+}
+.center-message > p:not(.center-eyebrow) {
+  margin: 0 0 var(--space-lg);
+  color: var(--color-text-muted);
+  text-wrap: balance;
+}

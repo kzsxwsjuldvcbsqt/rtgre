@@ -384,6 +384,14 @@ class ScheduleTests(unittest.TestCase):
                 self.assertTrue((root / (event.occurrence_id + ".html")).exists())
                 self.assertIn(event.occurrence_id, legacy)
 
+    def test_legacy_link_with_one_slot_leads_straight_to_it(self):
+        event = sample_events(self.config, self.classes[0])[0]
+        with tempfile.TemporaryDirectory() as directory:
+            render_site(self.config, {self.classes[0].id: [event]}, output_dir=directory)
+            root = Path(directory) / "classes" / self.classes[0].id / "evaluations"
+            legacy = (root / "r501-ds--2026-09-08.html").read_text()
+        self.assertIn(f'content="0; url={event.occurrence_id}.html"', legacy)
+
     def test_configured_date_formats(self):
         self.config.site["formats"].update(time="%Hh%M", time_range="{start} / {end}")
         event = sample_events(self.config, self.classes[0])[0]
@@ -791,7 +799,7 @@ class ScheduleTests(unittest.TestCase):
                     html = page.read_text()
                     self.assertNotIn("data-color-scheme-choice", html)
                     self.assertEqual(
-                        str(escape(self.config.labels["notice"]["p6_audience"])) in html,
+                        str(escape(self.config.labels["notice"]["audience_text"])) in html,
                         configured,
                     )
                     self.assertEqual(f'{files["settings"]}#audience"' in html, configured)
@@ -888,6 +896,46 @@ class ScheduleTests(unittest.TestCase):
         )
         self.assertEqual(events, [])
 
+    def test_supervision_lines_are_not_teachers(self):
+        start = datetime(2026, 9, 8, 8, tzinfo=self.config.timezone)
+        (event,) = parse_calendar(
+            calendar_bytes(
+                [
+                    {
+                        "uid": "exam",
+                        "summary": "R501-DS",
+                        "dtstart": start,
+                        "dtend": start + timedelta(hours=2),
+                        "description": "DUPONT Camille\nExamens RT en présentiel\nLes Titulaires",
+                    }
+                ]
+            ),
+            self.classes[0],
+            self.config,
+        )
+        self.assertEqual(event.teachers, ("Camille D.",))
+        self.assertEqual(event.staff_markers, ("Les Titulaires",))
+
+    def test_two_spellings_of_a_teacher_show_as_one(self):
+        start = datetime(2026, 9, 8, 8, tzinfo=self.config.timezone)
+        self.config.site["teachers"]["display_overrides"] = {"Jerome M.": "Jérôme M."}
+        (event,) = parse_calendar(
+            calendar_bytes(
+                [
+                    {
+                        "uid": "course",
+                        "summary": "R501-TD",
+                        "dtstart": start,
+                        "dtend": start + timedelta(hours=2),
+                        "description": "MARTIN Jerome\nMARTIN Jérôme",
+                    }
+                ]
+            ),
+            self.classes[0],
+            self.config,
+        )
+        self.assertEqual(event.teachers, ("Jérôme M.",))
+
     def test_build_lock_excludes_a_second_publisher(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "dist"
@@ -919,6 +967,45 @@ class ScheduleTests(unittest.TestCase):
                     publish_site(config, {}, None, project)
             self.assertEqual((target / "index.html").read_bytes(), original)
             self.assertFalse((project / ".site-output-previous").exists())
+
+    def test_not_found_page_shares_the_site_shell_with_absolute_addresses(self):
+        with tempfile.TemporaryDirectory() as directory:
+            render_site(self.config, {}, output_dir=directory, base_path="/project/")
+            html = (Path(directory) / "404.html").read_text()
+        self.assertIn('<script src="/project/static/js/boot.js"', html)
+        self.assertIn(
+            '<link rel="icon" type="image/svg+xml" sizes="any" href="/project/static/favicon.svg">',
+            html,
+        )
+        self.assertIn(
+            '<link rel="apple-touch-icon" href="/project/static/apple-touch-icon.png">', html
+        )
+        self.assertIn('class="app-nav-foot"', html)
+        self.assertIn('<a class="btn btn-primary" href="/project/index.html">', html)
+        self.assertNotRegex(html, r'(?:href|src)="(?!/project/|https?://|#)')
+
+    def test_site_is_installable_and_names_what_it_keeps_offline(self):
+        with tempfile.TemporaryDirectory() as directory:
+            render_site(self.config, {}, output_dir=directory)
+            root = Path(directory)
+            app = self.config.site["app"]
+            manifest = json.loads((root / app["manifest_file"]).read_text())
+            worker = (root / app["worker_file"]).read_text()
+            offline = (root / app["offline_file"]).read_text()
+            page = (root / "index.html").read_text()
+        self.assertEqual(manifest["name"], self.config.site["title"])
+        self.assertEqual(manifest["display"], "standalone")
+        for icon in manifest["icons"]:
+            self.assertTrue((Path("static") / Path(icon["src"]).name).is_file(), icon)
+        self.assertIn("maskable", [icon["purpose"] for icon in manifest["icons"]])
+        settings = json.loads(re.search(r"const settings = (\{.*?\});", worker).group(1))
+        self.assertIn(app["offline_file"], settings["precache"])
+        for path in settings["precache"]:
+            if path.startswith("static/"):
+                self.assertTrue(Path(path).is_file(), path)
+        self.assertIn(str(escape(self.config.labels["offline"]["heading"])), offline)
+        self.assertIn(f'<link rel="manifest" href="{app["manifest_file"]}">', page)
+        self.assertIn(f'data-worker="{app["worker_file"]}"', page)
 
     def test_site_references_include_assets_queries_fragments_and_base_path(self):
         with tempfile.TemporaryDirectory() as directory:

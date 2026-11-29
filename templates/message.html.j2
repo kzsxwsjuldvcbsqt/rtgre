@@ -1,0 +1,15 @@
+{% extends "base.html.j2" %}
+{% from "_nav.html.j2" import app_sidebar, app_topbar %}
+{% block title %}{{ message.title }} - {{ site.title }}{% endblock %}
+{% block sidebar %}{{ app_sidebar(sections, none, none, none, url_for, labels, site) }}{% endblock %}
+{% block topbar %}{{ app_topbar([], message.title, labels, url_for, site) }}{% endblock %}
+{% block content %}
+<div class="page-container center-page">
+<div class="center-message">
+<p class="center-eyebrow">{{ message.eyebrow }}</p>
+<h2 class="center-title">{{ message.heading }}</h2>
+<p>{{ message.description }}</p>
+<a class="btn btn-primary" href="{{ url_for('index.html') }}">{{ message.home_link }}</a>
+</div>
+</div>
+{% endblock %}

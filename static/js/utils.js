@@ -68,6 +68,28 @@
     return Math.floor((now - Date.parse(instantIso)) / MS_PER_HOUR);
   }
 
+  const MINUTES_PER_HOUR = 60;
+
+  function showFreshness(language) {
+    const line = document.querySelector("[data-fresh]");
+    if (!line) return;
+    const minutes = Math.floor(
+      ((Date.now() - Date.parse(line.dataset.fresh)) / MS_PER_HOUR) *
+        MINUTES_PER_HOUR,
+    );
+    if (minutes < 1) {
+      line.textContent = line.dataset.labelNow;
+      return;
+    }
+    const inHours = minutes >= MINUTES_PER_HOUR;
+    line.textContent = formatText(line.dataset.label, {
+      delay: new Intl.RelativeTimeFormat(language, { style: "short" }).format(
+        -(inHours ? Math.floor(minutes / MINUTES_PER_HOUR) : minutes),
+        inHours ? "hour" : "minute",
+      ),
+    });
+  }
+
   function showStaleNotice() {
     const notice = document.querySelector(".stale-notice");
     if (!notice) return;
@@ -241,6 +263,7 @@
     }
 
     showStaleNotice();
+    showFreshness(settings.language);
 
     let pastTimer;
     function updatePastEvaluations() {

@@ -11,7 +11,6 @@
   "base_path": "/",
   "custom_domain": "rtgre.fr",
   "github_url": "https://github.com/kzsxwsjuldvcbsqt/rtgre",
-  "github_profile": "kzsxwsjuldvcbsqt",
   "feedback_url": "https://github.com/kzsxwsjuldvcbsqt/rtgre/issues/new",
   "robots_txt": "User-agent: *\nDisallow:\n",
   "content_security_policy": {
@@ -21,6 +20,8 @@
     "connect-src": ["'self'"],
     "font-src": ["'self'"],
     "img-src": ["'self'"],
+    "manifest-src": ["'self'"],
+    "worker-src": ["'self'"],
     "form-action": ["'self'"],
     "base-uri": ["'none'"],
     "object-src": ["'none'"]
@@ -33,12 +34,19 @@
   "favicons": [
     {
       "rel": "icon",
-      "filename": "favicon.ico"
+      "type": "image/png",
+      "sizes": "192x192",
+      "filename": "favicon.png"
     },
     {
       "rel": "icon",
-      "type": "image/png",
-      "filename": "favicon.png"
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "filename": "favicon.svg"
+    },
+    {
+      "rel": "apple-touch-icon",
+      "filename": "apple-touch-icon.png"
     }
   ],
   "icons": {
@@ -114,12 +122,27 @@
   "teachers": {
     "display_mode": "given_name_initial",
     "unknown_marker": "prof manquant",
-    "name_overrides": {}
+    "name_overrides": {},
+    "display_overrides": { "Jerome M.": "Jérôme M." }
   },
   "matching": {
     "alternate_date_window_days": 7
   },
   "stale_after_hours": 12,
+  "app": {
+    "manifest_file": "manifest.json",
+    "worker_file": "sw.js",
+    "offline_file": "hors-ligne.html",
+    "cache_name": "rtgre-v1",
+    "network_timeout_ms": 4000,
+    "background_color": "#ffffff",
+    "theme_color": "#000000",
+    "icons": [
+      { "filename": "favicon.png", "sizes": "192x192", "purpose": "any" },
+      { "filename": "icon-512.png", "sizes": "512x512", "purpose": "any" },
+      { "filename": "icon-maskable-512.png", "sizes": "512x512", "purpose": "maskable" }
+    ]
+  },
   "navigation": {
     "panel_close_delay_ms": 300
   },
@@ -150,7 +173,7 @@
     "month_title": "{month_name} {year}"
   },
   "parser": {
-    "ignored_description_prefixes": ["Exporté le:", "(Exporté le:"],
+    "ignored_description_prefixes": ["Exporté le:", "(Exporté le:", "Examens RT en présentiel"],
     "group_pattern": "^B\\d+[A-Za-z0-9]+$",
     "module_line_pattern": "^(?:R\\d|A\\d|SAE).*",
     "teacher_pattern": "^[A-Za-zÀ-ÖØ-öø-ÿ\\s\\-]{2,60}$"

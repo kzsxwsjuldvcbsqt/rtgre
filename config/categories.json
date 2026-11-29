@@ -4,6 +4,7 @@
     "^Equipe\\b",
     "^Etudiants\\b",
     "^DS-Scol$",
+    "^Les Titulaires$",
     "^prof manquant$"
   ],
   "description_flags": [

@@ -4,7 +4,7 @@
   gap: var(--space-md);
   align-items: start;
 }
-.calendar-view-week:has(> .empty-state-message) {
+.calendar-view-container:has(> :is(.empty-state, .empty-state-message)) {
   display: block;
 }
 .day-section {
@@ -596,7 +596,8 @@ a.year-day {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .event-summary .event-rooms {
+  .event-summary .event-rooms,
+  .event-summary .event-time-rest {
     display: none;
   }
 }
