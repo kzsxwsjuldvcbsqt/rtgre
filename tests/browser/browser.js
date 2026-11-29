@@ -387,6 +387,27 @@
         .classList.contains("is-today"),
       "Current day is identified in week view",
     );
+    const offWeek = await frame(
+      "classes/b3cya/index.html#view=week&layout=grid&now=2026-09-06T09:00",
+      1440,
+    );
+    const od = offWeek.contentDocument;
+    const gridGap = () =>
+      Math.abs(
+        od.querySelector(".calendar-hours").getBoundingClientRect().top +
+          offWeek.contentWindow.scrollY -
+          parseFloat(
+            od
+              .getElementById("calendar-view-container")
+              .style.getPropertyValue("--calendar-grid-top"),
+          ),
+      );
+    od.getElementById("cal-today-btn").click();
+    assert(
+      od.querySelector(".current-time-marker.is-off-view") && gridGap() < 1,
+      "The time grid is fitted after the marker above it is placed",
+    );
+    offWeek.remove();
     change(cw, cd.getElementById("cal-view-select"), "year");
     assert(
       cd.querySelectorAll(".calendar-event-item").length === 0 &&

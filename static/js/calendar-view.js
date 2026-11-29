@@ -464,7 +464,6 @@
         hours.appendChild(hour);
       }
       viewContainer.insertBefore(hours, viewContainer.firstChild);
-      fitTimeGrid();
 
       viewContainer
         .querySelectorAll(".day-section")
