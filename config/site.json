@@ -157,7 +157,7 @@
     "month_title": "{month_name} {year}"
   },
   "parser": {
-    "ignored_description_prefixes": ["Exporté le:", "(Exporté le:"],
+    "ignored_description_prefixes": ["Exporté le:", "(Exporté le:", "Examens RT en présentiel"],
     "group_pattern": "^B\\d+[A-Za-z0-9]+$",
     "module_line_pattern": "^(?:R\\d|A\\d|SAE).*",
     "teacher_pattern": "^[A-Za-zÀ-ÖØ-öø-ÿ\\s\\-]{2,60}$"

@@ -888,6 +888,26 @@ class ScheduleTests(unittest.TestCase):
         )
         self.assertEqual(events, [])
 
+    def test_supervision_lines_are_not_teachers(self):
+        start = datetime(2026, 9, 8, 8, tzinfo=self.config.timezone)
+        (event,) = parse_calendar(
+            calendar_bytes(
+                [
+                    {
+                        "uid": "exam",
+                        "summary": "R501-DS",
+                        "dtstart": start,
+                        "dtend": start + timedelta(hours=2),
+                        "description": "DUPONT Camille\nExamens RT en présentiel\nLes Titulaires",
+                    }
+                ]
+            ),
+            self.classes[0],
+            self.config,
+        )
+        self.assertEqual(event.teachers, ("Camille D.",))
+        self.assertEqual(event.staff_markers, ("Les Titulaires",))
+
     def test_build_lock_excludes_a_second_publisher(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "dist"
