@@ -552,6 +552,24 @@
       ).pointerEvents === "none",
       "Courses do not react to the pointer while the date picker is open",
     );
+    const displayMenu = pd.querySelector(".display-menu");
+    displayMenu.open = true;
+    period.open = false;
+    assert(
+      dated.contentWindow.getComputedStyle(
+        pd.getElementById("calendar-view-container"),
+      ).pointerEvents === "none",
+      "Courses do not react to the pointer while the display menu is open",
+    );
+    displayMenu.open = false;
+    assert(
+      dated.contentWindow.getComputedStyle(
+        pd.getElementById("calendar-view-container"),
+      ).pointerEvents === "auto",
+      "Courses react to the pointer again once the menus are closed",
+    );
+    period.open = true;
+    await pause();
     const pickerTitle = pd.querySelector(".date-picker-title").textContent;
     pd.querySelector(".date-picker [data-step='1']").click();
     const laterWeek = pd.querySelector(".date-picker .year-week");
