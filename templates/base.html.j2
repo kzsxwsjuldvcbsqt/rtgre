@@ -9,6 +9,8 @@
 {% for icon in favicons %}
 <link rel="{{ icon.rel }}"{% if 'type' in icon %} type="{{ icon.type }}"{% endif %}{% if 'sizes' in icon %} sizes="{{ icon.sizes }}"{% endif %} href="{{ url_for('static/' ~ icon.filename) }}">
 {% endfor %}
+<link rel="manifest" href="{{ url_for(site.app.manifest_file) }}">
+<meta name="theme-color" content="{{ site.app.theme_color }}">
 <title>{% block title %}{{ site.title }}{% endblock %}</title>
 {% for font in site.preload_fonts %}
 <link rel="preload" as="font" type="font/woff2" href="{{ url_for('static/' ~ font) }}" crossorigin>
@@ -36,6 +38,7 @@
 ></script>
 {% endif %}
 <script defer src="{{ url_for('static/js/menu.js') }}"></script>
+<script defer src="{{ url_for('static/js/offline.js') }}" data-worker="{{ url_for(site.app.worker_file) }}"></script>
 {% block head_scripts %}{% endblock %}
 <script defer src="{{ url_for('static/js/mobile-shell.js') }}"
   data-icon-close="#{{ site.icons.id_prefix }}x"

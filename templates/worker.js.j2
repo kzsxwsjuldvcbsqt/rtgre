@@ -1,0 +1,81 @@
+const settings = {{ worker | tojson }};
+const scope = self.registration.scope;
+const warmed = new Set();
+
+function inScope(path) {
+  return new URL(path, scope).href;
+}
+
+async function keep(cache, request, response) {
+  if (response.ok) await cache.put(request, response.clone());
+  return response;
+}
+
+async function fresh(request, fallback) {
+  const cache = await caches.open(settings.cache);
+  const network = fetch(request).then((response) => keep(cache, request, response));
+  const stored = await cache.match(request);
+  if (!stored) {
+    return network.catch(async () =>
+      fallback ? (await cache.match(inScope(fallback))) || Response.error() : Response.error(),
+    );
+  }
+  return Promise.race([
+    network.catch(() => stored),
+    new Promise((resolve) => setTimeout(resolve, settings.timeout, stored)),
+  ]);
+}
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches
+      .open(settings.cache)
+      .then((cache) => cache.addAll(settings.precache.map(inScope)))
+      .then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((names) =>
+        Promise.all(
+          names.filter((name) => name !== settings.cache).map((name) => caches.delete(name)),
+        ),
+      )
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  if (request.method !== "GET" || !request.url.startsWith(scope)) return;
+  const path = new URL(request.url).pathname;
+  if (request.mode === "navigate") {
+    if (path.endsWith("/") || path.endsWith(".html"))
+      event.respondWith(fresh(request, settings.fallback));
+  } else if (request.url.startsWith(inScope(settings.assets))) {
+    event.respondWith(fresh(request));
+  }
+});
+
+self.addEventListener("message", (event) => {
+  const pages = ((event.data && event.data.warm) || []).filter(
+    (page) => page.startsWith(scope) && !warmed.has(page),
+  );
+  pages.forEach((page) => warmed.add(page));
+  event.waitUntil(
+    caches
+      .open(settings.cache)
+      .then((cache) =>
+        Promise.all(
+          pages.map((page) =>
+            fetch(page)
+              .then((response) => keep(cache, page, response))
+              .catch(() => warmed.delete(page)),
+          ),
+        ),
+      ),
+  );
+});

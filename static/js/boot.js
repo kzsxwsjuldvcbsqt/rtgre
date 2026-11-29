@@ -69,6 +69,11 @@ document.documentElement.classList.add("js-enabled");
     function (chosen) {
       const id = chosen === AUTOMATIC ? scheduled : chosen;
       mark("theme", sheets.has(id) ? id : "");
+      const chrome = document.querySelector('meta[name="theme-color"]');
+      if (chrome)
+        chrome.content = getComputedStyle(root)
+          .getPropertyValue("--color-navbar")
+          .trim();
     },
   );
   const sheet = sheets.get(root.dataset.theme);

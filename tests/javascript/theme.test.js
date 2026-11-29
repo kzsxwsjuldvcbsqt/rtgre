@@ -19,7 +19,12 @@ function load(options) {
     dataset: { themeId: id, preloadImages: JSON.stringify(["cover.webp"]) },
   }));
   const preloads = [];
+  const chrome = { content: "" };
   const context = {
+    getComputedStyle: (element) => ({
+      getPropertyValue: (name) =>
+        " " + name + ":" + (element.dataset.theme || CLASSIC) + " ",
+    }),
     URL,
     scrollY: 0,
     addEventListener() {},
@@ -40,6 +45,8 @@ function load(options) {
       },
       querySelectorAll: (selector) =>
         selector === "link[data-theme-id]" ? links : [],
+      querySelector: (selector) =>
+        selector === 'meta[name="theme-color"]' ? chrome : null,
       createElement: () => ({}),
       head: { appendChild: (element) => preloads.push(element.href) },
     },
@@ -53,8 +60,16 @@ function load(options) {
     root,
     storage,
     preloads,
+    chrome,
   };
 }
+
+test("the browser chrome takes the colour of the navigation bar", () => {
+  const page = load({ themes: ["vice", "hiver"], scheduled: "hiver" });
+  assert.equal(page.chrome.content, "--color-navbar:hiver");
+  page.theme.choose(CLASSIC);
+  assert.equal(page.chrome.content, "--color-navbar:" + CLASSIC);
+});
 
 test("follows the scheduled theme until a choice is stored", () => {
   const page = load({ themes: ["vice", "hiver"], scheduled: "hiver" });

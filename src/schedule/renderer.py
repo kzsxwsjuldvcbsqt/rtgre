@@ -1,3 +1,4 @@
+import json
 from datetime import date, datetime
 from functools import partial
 from pathlib import Path
@@ -189,7 +190,7 @@ def render_site(
         for section in app_config.sections
         if section.kind == "global"
     }
-    tpl_404 = env.get_template("404.html.j2")
+    tpl_message = env.get_template("message.html.j2")
     tpl_redirect = env.get_template("redirect.html.j2")
 
     index_page_path = "index.html"
@@ -221,16 +222,71 @@ def render_site(
     if not base_path:
         base_path = app_config.site.get("base_path", "/")
 
-    html_404 = tpl_404.render(
-        site=app_config.site,
-        labels=app_config.labels,
-        sections=app_config.sections,
-        favicons=active_favicons,
-        generated_at=now_str,
-        url_for=lambda target: get_404_url(target, base_path),
+    app = app_config.site["app"]
+    for message_file, message in (
+        ("404.html", app_config.labels["page_404"]),
+        (app["offline_file"], app_config.labels["offline"]),
+    ):
+        message_html = tpl_message.render(
+            site=app_config.site,
+            labels=app_config.labels,
+            sections=app_config.sections,
+            favicons=active_favicons,
+            generated_at=now_str,
+            message=message,
+            url_for=lambda target: get_404_url(target, base_path),
+        )
+        (out_path / message_file).write_text(message_html, encoding="utf-8")
+
+    static_root = Path(static_dir)
+    (out_path / app["manifest_file"]).write_text(
+        json.dumps(
+            {
+                "name": app_config.site["title"],
+                "short_name": app_config.site["title"],
+                "lang": app_config.site["language"],
+                "start_url": ".",
+                "scope": ".",
+                "display": "standalone",
+                "background_color": app["background_color"],
+                "theme_color": app["theme_color"],
+                "icons": [
+                    {
+                        "src": f"static/{icon['filename']}",
+                        "sizes": icon["sizes"],
+                        "type": "image/png",
+                        "purpose": icon["purpose"],
+                    }
+                    for icon in app["icons"]
+                ],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
     )
-    with open(out_path / "404.html", "w", encoding="utf-8") as f:
-        f.write(html_404)
+    precache = [
+        "index.html",
+        app["offline_file"],
+        app_config.site["stylesheet"],
+        *app_config.site["preload_fonts"],
+        *(theme["stylesheet"] for theme in themes),
+        *sorted(f"js/{script.name}" for script in (static_root / "js").glob("*.js")),
+        *(icon["filename"] for icon in active_favicons),
+    ]
+    (out_path / app["worker_file"]).write_text(
+        env.get_template("worker.js.j2").render(
+            worker={
+                "cache": app["cache_name"],
+                "timeout": app["network_timeout_ms"],
+                "fallback": app["offline_file"],
+                "assets": "static/",
+                "precache": [
+                    path if path.endswith(".html") else f"static/{path}" for path in precache
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
 
     robots_content = app_config.site.get("robots_txt")
     robots_path = out_path / "robots.txt"

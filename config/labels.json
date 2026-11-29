@@ -207,6 +207,8 @@
     "feedback_name": "Une erreur ou une idée ?",
     "feedback_text": "Dis-le, c'est lu.",
     "feedback_link": "Ouvrir un signalement sur GitHub",
+    "offline_name": "Sans réseau",
+    "offline_text": "Les pages que tu as ouvertes restent consultables hors ligne, dans leur dernière version. Sur téléphone, « Ajouter à l'écran d'accueil » installe le site comme une appli.",
     "data_title": "Les données",
     "schedule_name": "Horaires",
     "schedule_text": "Ils viennent de l'ADE et sont recopiés automatiquement toutes les heures. Une modification de dernière minute peut ne pas encore apparaître ici : en cas de doute, vérifie sur l'ADE. Je ne peux pas être tenu responsable d'un retard ou d'une absence.",
@@ -230,6 +232,13 @@
     "eyebrow": "Erreur 404",
     "heading": "Cette page n'existe pas",
     "description": "L'adresse est peut-être incomplète, ou la page a changé de place.",
+    "home_link": "Voir l'emploi du temps"
+  },
+  "offline": {
+    "title": "Hors ligne",
+    "eyebrow": "Pas de réseau",
+    "heading": "Cette page n'est pas encore sur ton appareil",
+    "description": "Sans réseau, seules les pages déjà ouvertes ici restent consultables.",
     "home_link": "Voir l'emploi du temps"
   },
   "periods": {

@@ -964,6 +964,29 @@ class ScheduleTests(unittest.TestCase):
         self.assertIn('<a class="btn btn-primary" href="/project/index.html">', html)
         self.assertNotRegex(html, r'(?:href|src)="(?!/project/|https?://|#)')
 
+    def test_site_is_installable_and_names_what_it_keeps_offline(self):
+        with tempfile.TemporaryDirectory() as directory:
+            render_site(self.config, {}, output_dir=directory)
+            root = Path(directory)
+            app = self.config.site["app"]
+            manifest = json.loads((root / app["manifest_file"]).read_text())
+            worker = (root / app["worker_file"]).read_text()
+            offline = (root / app["offline_file"]).read_text()
+            page = (root / "index.html").read_text()
+        self.assertEqual(manifest["name"], self.config.site["title"])
+        self.assertEqual(manifest["display"], "standalone")
+        for icon in manifest["icons"]:
+            self.assertTrue((Path("static") / Path(icon["src"]).name).is_file(), icon)
+        self.assertIn("maskable", [icon["purpose"] for icon in manifest["icons"]])
+        settings = json.loads(re.search(r"const settings = (\{.*?\});", worker).group(1))
+        self.assertIn(app["offline_file"], settings["precache"])
+        for path in settings["precache"]:
+            if path.startswith("static/"):
+                self.assertTrue(Path(path).is_file(), path)
+        self.assertIn(str(escape(self.config.labels["offline"]["heading"])), offline)
+        self.assertIn(f'<link rel="manifest" href="{app["manifest_file"]}">', page)
+        self.assertIn(f'data-worker="{app["worker_file"]}"', page)
+
     def test_site_references_include_assets_queries_fragments_and_base_path(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

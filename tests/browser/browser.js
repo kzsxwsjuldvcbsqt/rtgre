@@ -823,6 +823,38 @@
       "The automatic choice restores the scheduled theme",
     );
     settings.remove();
+    const installed = await frame(
+      "classes/b3cya/index.html#view=week&date=2026-09-08",
+      1280,
+    );
+    const iw = installed.contentWindow;
+    if ("serviceWorker" in iw.navigator) {
+      const registration = await iw.navigator.serviceWorker.ready;
+      const kept = async (path) =>
+        Boolean(await iw.caches.match(new URL(path, registration.scope).href));
+      const expected = [
+        "hors-ligne.html",
+        "static/css/style.css",
+        "classes/b3cya/index.html",
+        "classes/b3cya/notes.html",
+      ];
+      const missing = async () => {
+        const states = await Promise.all(expected.map(kept));
+        return expected.filter((path, index) => !states[index]);
+      };
+      const cacheDeadline = Date.now() + 15000;
+      while ((await missing()).length && Date.now() < cacheDeadline)
+        await pause();
+      assert(
+        (await missing()).length === 0 &&
+          new URL(
+            installed.contentDocument.querySelector('link[rel="manifest"]')
+              .href,
+          ).pathname === new URL("manifest.json", registration.scope).pathname,
+        "The site installs and keeps its shell, the page and its neighbours for offline use",
+      );
+    }
+    installed.remove();
     assert(errors.length === 0, "No browser errors: " + errors.join(", "));
     document.body.textContent = JSON.stringify({
       checks: results.length,
