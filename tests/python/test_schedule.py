@@ -384,6 +384,14 @@ class ScheduleTests(unittest.TestCase):
                 self.assertTrue((root / (event.occurrence_id + ".html")).exists())
                 self.assertIn(event.occurrence_id, legacy)
 
+    def test_legacy_link_with_one_slot_leads_straight_to_it(self):
+        event = sample_events(self.config, self.classes[0])[0]
+        with tempfile.TemporaryDirectory() as directory:
+            render_site(self.config, {self.classes[0].id: [event]}, output_dir=directory)
+            root = Path(directory) / "classes" / self.classes[0].id / "evaluations"
+            legacy = (root / "r501-ds--2026-09-08.html").read_text()
+        self.assertIn(f'content="0; url={event.occurrence_id}.html"', legacy)
+
     def test_configured_date_formats(self):
         self.config.site["formats"].update(time="%Hh%M", time_range="{start} / {end}")
         event = sample_events(self.config, self.classes[0])[0]

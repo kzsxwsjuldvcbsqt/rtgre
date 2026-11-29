@@ -452,14 +452,21 @@ def render_site(
                 legacy_groups.setdefault(legacy_id, []).append(ev)
             for legacy_id, slots in legacy_groups.items():
                 page_path = f"classes/{cls.id}/evaluations/{legacy_id}.html"
-                legacy_html = env.get_template("evaluation_slots.html.j2").render(
-                    site=app_config.site,
-                    labels=app_config.labels,
-                    class_config=cls,
-                    sections=class_sections,
-                    favicons=active_favicons,
-                    generated_at=now_str,
-                    slots=slots,
-                    url_for=lambda target, p=page_path: get_rel_path(p, target),
-                )
+                if len(slots) == 1:
+                    legacy_html = tpl_redirect.render(
+                        site=app_config.site,
+                        section=next(s for s in class_sections if s.id == "evaluations"),
+                        target=f"{slots[0].occurrence_id}.html",
+                    )
+                else:
+                    legacy_html = env.get_template("evaluation_slots.html.j2").render(
+                        site=app_config.site,
+                        labels=app_config.labels,
+                        class_config=cls,
+                        sections=class_sections,
+                        favicons=active_favicons,
+                        generated_at=now_str,
+                        slots=slots,
+                        url_for=lambda target, p=page_path: get_rel_path(p, target),
+                    )
                 (eval_dir / f"{legacy_id}.html").write_text(legacy_html, encoding="utf-8")
