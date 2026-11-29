@@ -90,7 +90,7 @@ Le thème Classique a aussi sa couleur principale, au choix du visiteur : jaune,
 | Thème | Ambiance |
 | --- | --- |
 | `vice` | coucher de soleil rose et violet sur la barre latérale, accent rose à la place du jaune |
-| `hiver` | l'heure bleue sur des crêtes enneigées : barre latérale bleu nuit, accent bleu glacier, une lueur rose en bas de barre et une neige légère devant l'illustration |
+| `hiver` | l'heure bleue sur des crêtes enneigées : barre latérale bleu nuit, accent bleu glacier et une neige légère devant l'illustration |
 
 L'illustration du thème `hiver` est un dessin vectoriel fait pour le site, sans image tierce. Sa neige est une seconde image vectorielle, animée flocon par flocon et posée devant l'illustration ; elle est masquée pour les visiteurs qui ont demandé moins de mouvement à leur système. Ses couleurs, y compris celles des SAÉ, gardent un contraste d'au moins 4,5 pour 1 avec le texte, en clair comme en sombre.
 
