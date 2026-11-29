@@ -110,7 +110,7 @@ def validate_themes_config(config: dict) -> None:
     if (
         not valid_relative_file(config["stylesheet"])
         or not valid_public_id(config["directory"])
-        or set(choices) != {"seasonal", "classic"}
+        or set(choices) != {"automatic", "classic"}
         or len(set(ids)) != len(ids)
         or not all(valid_public_id(theme_id) for theme_id in ids)
         or not accents
