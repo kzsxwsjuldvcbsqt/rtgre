@@ -104,6 +104,7 @@ def parse_calendar(
     display_mode = app_config.site["teachers"]["display_mode"]
     unknown_marker = app_config.site["teachers"]["unknown_marker"]
     name_overrides = app_config.site["teachers"].get("name_overrides", {})
+    display_overrides = app_config.site["teachers"].get("display_overrides", {})
     rooms_config = app_config.site.get("rooms", {})
     non_name_patterns = app_config.categories_raw.get("non_name_lines", [])
 
@@ -215,6 +216,7 @@ def parse_calendar(
                 formatted_teacher = format_teacher_name(
                     cleaned_line, display_mode, unknown_marker, name_overrides
                 )
+                formatted_teacher = display_overrides.get(formatted_teacher, formatted_teacher)
                 if formatted_teacher and formatted_teacher.lower() not in [
                     t.lower() for t in teachers
                 ]:

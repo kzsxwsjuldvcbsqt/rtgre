@@ -122,7 +122,8 @@
   "teachers": {
     "display_mode": "given_name_initial",
     "unknown_marker": "prof manquant",
-    "name_overrides": {}
+    "name_overrides": {},
+    "display_overrides": { "Jerome M.": "Jérôme M." }
   },
   "matching": {
     "alternate_date_window_days": 7

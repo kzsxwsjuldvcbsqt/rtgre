@@ -916,6 +916,26 @@ class ScheduleTests(unittest.TestCase):
         self.assertEqual(event.teachers, ("Camille D.",))
         self.assertEqual(event.staff_markers, ("Les Titulaires",))
 
+    def test_two_spellings_of_a_teacher_show_as_one(self):
+        start = datetime(2026, 9, 8, 8, tzinfo=self.config.timezone)
+        self.config.site["teachers"]["display_overrides"] = {"Jerome M.": "Jérôme M."}
+        (event,) = parse_calendar(
+            calendar_bytes(
+                [
+                    {
+                        "uid": "course",
+                        "summary": "R501-TD",
+                        "dtstart": start,
+                        "dtend": start + timedelta(hours=2),
+                        "description": "MARTIN Jerome\nMARTIN Jérôme",
+                    }
+                ]
+            ),
+            self.classes[0],
+            self.config,
+        )
+        self.assertEqual(event.teachers, ("Jérôme M.",))
+
     def test_build_lock_excludes_a_second_publisher(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "dist"
