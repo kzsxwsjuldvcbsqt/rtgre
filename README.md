@@ -246,7 +246,7 @@ Le comportement et le contenu du site sont décrits dans `config/`.
 
 | Fichier | Rôle |
 | --- | --- |
-| `config/site.json` | identité du site, année, ADE, Chamilo, formats, enseignants et options générales |
+| `config/site.json` | identité du site (`title`, son nom, affiché dans la barre latérale et les onglets ; `program`, la formation, qui nomme les agendas et figure en pied de page), année, ADE, Chamilo, formats, enseignants et options générales |
 | `config/classes.json` | formations, classes, parcours, statuts et identifiants de ressources ADE |
 | `config/categories.json` | règles de reconnaissance des évaluations et marqueurs |
 | `config/curriculum.json` | semestres, parcours, modules, UE et coefficients |

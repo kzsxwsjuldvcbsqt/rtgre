@@ -636,6 +636,8 @@ class ScheduleTests(unittest.TestCase):
         self.assertEqual(len(entries), len(events))
         self.assertEqual(len({str(entry["UID"]) for entry in entries}), len(events))
         self.assertIn(cls.label, str(full["X-WR-CALNAME"]))
+        self.assertIn(self.config.site["program"], str(full["X-WR-CALNAME"]))
+        self.assertNotIn(self.config.site["title"], str(full["X-WR-CALNAME"]))
         self.assertEqual(
             sorted(entry["DTSTART"].dt for entry in entries),
             sorted(event.start_dt for event in events),
@@ -739,6 +741,15 @@ class ScheduleTests(unittest.TestCase):
                         self.assertLess(
                             html.index("Content-Security-Policy"), html.index("<script")
                         )
+
+    def test_site_names_are_required(self):
+        for key in ("title", "program", "subtitle"):
+            for value in (None, " ", 3):
+                with self.subTest(key=key, value=value):
+                    site = copy.deepcopy(self.config.site)
+                    site[key] = value
+                    with self.assertRaises(ValueError):
+                        validate_site_config(site)
 
     def test_content_security_policy_configuration_is_validated(self):
         for policy in ({}, {"script-src": []}, {"script-src": ["'self'; img-src *"]}):

@@ -50,6 +50,9 @@ def build_ade_url(site_config: dict, resource_id: int) -> str:
 
 
 def validate_site_config(site: dict):
+    for key in ("title", "program", "subtitle"):
+        if not isinstance(site.get(key), str) or not site[key].strip():
+            raise ValueError(f"Invalid site {key}")
     custom_domain = site.get("custom_domain")
     base_path = site.get("base_path", "/")
     if custom_domain and isinstance(custom_domain, str) and custom_domain.strip():
