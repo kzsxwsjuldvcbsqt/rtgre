@@ -32,7 +32,6 @@
     border: 0;
     border-radius: var(--radius-large) var(--radius-large) 0 0;
     background: var(--color-surface);
-    box-shadow: var(--shadow-overlay);
   }
   .filter-panel .filter-form,
   .filter-panel .filter-group-scroll,
@@ -198,7 +197,6 @@
     padding: var(--space-sm) var(--page-gutter) env(safe-area-inset-bottom);
     border: 0;
     border-radius: var(--radius-large) var(--radius-large) 0 0;
-    box-shadow: none;
   }
   .choice-menu-head {
     display: flex;

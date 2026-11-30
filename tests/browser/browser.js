@@ -689,11 +689,21 @@
       classFlyout.dispatchEvent(new ww.MouseEvent(type));
     pointer("mouseenter");
     pointer("mouseleave");
+    const panelBox = classPanel.getBoundingClientRect();
+    const rowEdge = classFlyout.getBoundingClientRect().right;
     assert(
       shownIn(ww, classPanel) &&
-        classPanel.getBoundingClientRect().left <=
-          classFlyout.getBoundingClientRect().right,
-      "The panel of classes opens on hover, touches its row and waits before closing",
+        panelBox.left > rowEdge &&
+        classFlyout.contains(
+          wd.elementFromPoint(
+            (rowEdge + panelBox.left) / 2,
+            panelBox.top + panelBox.height / 2,
+          ),
+        ) &&
+        ww.getComputedStyle(classPanel).boxShadow === "none" &&
+        ww.getComputedStyle(wd.getElementById("calendar-view-container"))
+          .pointerEvents === "none",
+      "The panel of classes floats beside its row without a dead zone or a shadow, waits before closing and silences the courses",
     );
     classToggle.click();
     pointer("mouseleave");

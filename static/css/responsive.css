@@ -190,7 +190,7 @@
   }
   html.js-enabled .nav-flyout-panel {
     position: fixed;
-    inset-inline-start: var(--width-app-sidebar);
+    inset-inline-start: calc(var(--width-app-sidebar) + var(--space-2xs));
     display: none;
     flex-direction: column;
     margin-block-start: calc(
@@ -199,10 +199,15 @@
     min-width: var(--menu-min-width);
     padding: var(--space-2xs);
     border: var(--rule-width) solid var(--color-navbar-divider);
-    border-inline-start: 0;
-    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    border-radius: var(--radius-control);
     background: var(--color-navbar);
-    box-shadow: var(--shadow-menu);
+  }
+  html.js-enabled .nav-flyout-panel::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 100%;
+    width: var(--space-xs);
   }
   html.js-enabled .nav-flyout.is-open .nav-flyout-panel {
     display: flex;

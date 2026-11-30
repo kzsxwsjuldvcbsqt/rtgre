@@ -459,7 +459,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   border: var(--rule-width) solid var(--color-border);
   border-radius: var(--radius-control);
   background: var(--color-surface);
-  box-shadow: var(--shadow-menu);
 }
 .menu-panel {
   gap: var(--space-xs);
