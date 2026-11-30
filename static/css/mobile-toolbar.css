@@ -84,4 +84,54 @@
   .cal-nav-center #cal-prev-btn {
     grid-column: 1;
   }
+  .filter-bar:has(> .week-strip:not([hidden])) > .calendar-nav-bar {
+    padding-block-end: 0;
+    border-block-end: 0;
+  }
+  .week-strip:not([hidden]) {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: var(--space-2xs);
+    margin: calc(-1 * var(--space-lg)) calc(-1 * var(--page-gutter))
+      var(--space-lg);
+    padding: var(--space-xs) var(--page-gutter);
+    border-block-end: var(--rule-width) solid var(--color-border-muted);
+    background: var(--color-surface);
+  }
+  .week-strip-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding: var(--space-2xs) 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+  .week-strip-day strong {
+    color: var(--color-text);
+    font-size: var(--text-base);
+    font-weight: var(--weight-semibold);
+  }
+  .week-strip-day::after {
+    content: "";
+    width: var(--size-strip-dot);
+    height: var(--size-strip-dot);
+    border-radius: var(--radius-pill);
+  }
+  .week-strip-day.has-evaluation::after {
+    background: currentColor;
+  }
+  .week-strip-day[aria-current="date"] strong {
+    color: var(--color-now);
+  }
+  .week-strip-day[aria-pressed="true"] {
+    background: var(--color-primary);
+  }
+  .week-strip-day[aria-pressed="true"],
+  .week-strip-day[aria-pressed="true"] strong {
+    color: var(--color-on-primary);
+  }
 }

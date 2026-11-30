@@ -428,7 +428,67 @@
             1,
       "In the grid, the time marker shows its time beside the hours and crosses the whole week",
     );
+    const toolbarEdge = wk.querySelector(".filter-bar").getBoundingClientRect();
+    assert(
+      toolbarEdge.right -
+        wk.querySelector(".display-menu").getBoundingClientRect().right <
+        toolbarEdge.width / 10 &&
+        nowWeek.contentWindow.getComputedStyle(
+          wk.getElementById("cal-results-count"),
+        ).display === "none",
+      "Without a filter, the timetable tools stay at the right end of their bar",
+    );
     nowWeek.remove();
+    const phoneDay = await frame(
+      "classes/b3cya/index.html#view=day&date=2026-09-08&now=2026-09-08T09:00",
+      390,
+    );
+    const pdoc = phoneDay.contentDocument,
+      pwin = phoneDay.contentWindow;
+    const stripDays = () => [...pdoc.querySelectorAll(".week-strip-day")];
+    const shownDay = () =>
+      new URLSearchParams(pwin.location.hash.slice(1)).get("date");
+    assert(
+      stripDays().length === 5 &&
+        stripDays()[1].getAttribute("aria-pressed") === "true" &&
+        stripDays()[1].getAttribute("aria-current") === "date" &&
+        stripDays()[1].classList.contains("has-evaluation") &&
+        shownDay() === "2026-09-08",
+      "On a phone, the day view lists the days of the week and marks the shown day, today and evaluations",
+    );
+    stripDays()[3].click();
+    assert(
+      shownDay() === "2026-09-10" &&
+        stripDays()[3].getAttribute("aria-pressed") === "true",
+      "A day of the strip opens that day",
+    );
+    if ("Touch" in pwin) {
+      const list = pdoc.getElementById("calendar-view-container");
+      const touch = (type, x, y) =>
+        list.dispatchEvent(
+          new pwin.TouchEvent(type, {
+            bubbles: true,
+            [type === "touchend" ? "changedTouches" : "touches"]: [
+              new pwin.Touch({
+                identifier: 1,
+                target: list,
+                clientX: x,
+                clientY: y,
+              }),
+            ],
+          }),
+        );
+      touch("touchstart", 300, 300);
+      touch("touchend", 290, 500);
+      const afterScroll = shownDay();
+      touch("touchstart", 300, 300);
+      touch("touchend", 100, 310);
+      assert(
+        afterScroll === "2026-09-10" && shownDay() === "2026-09-11",
+        "A horizontal swipe moves to the next day, a vertical one does not",
+      );
+    }
+    phoneDay.remove();
     change(cw, cd.getElementById("cal-view-select"), "year");
     assert(
       cd.querySelectorAll(".calendar-event-item").length === 0 &&

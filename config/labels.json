@@ -107,6 +107,7 @@
     "picker_prev": "Mois précédent",
     "picker_next": "Mois suivant",
     "toggle_controls": "Afficher ou masquer les filtres",
+    "week_strip": "Jours de la semaine",
     "no_courses": "Aucun cours ce jour-là.",
     "no_courses_week": "Aucun cours cette semaine.",
     "now_marker": "{day_name} {day_num} {month_name} · {time}",

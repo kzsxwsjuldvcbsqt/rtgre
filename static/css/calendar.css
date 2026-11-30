@@ -1,3 +1,6 @@
+.week-strip {
+  display: none;
+}
 .calendar-view-week {
   display: grid;
   grid-template-columns: repeat(var(--calendar-day-count), minmax(0, 1fr));

@@ -280,6 +280,11 @@ def validate_calendar_config(calendar: dict):
         or calendar["time_marker_interval_ms"] <= 0
     ):
         raise ValueError("Invalid calendar timers")
+    if any(
+        type(calendar[key]) is not int or calendar[key] <= 0
+        for key in ("swipe_distance_px", "swipe_slope")
+    ):
+        raise ValueError("Invalid calendar swipe settings")
     steps = calendar["year_load_hours"]
     if (
         not isinstance(steps, list)
