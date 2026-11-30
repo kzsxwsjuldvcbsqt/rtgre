@@ -510,7 +510,8 @@ a.year-day {
   );
   padding: var(--space-xs);
 }
-.has-filter-bar:has(.menu[open]) .calendar-view-container {
+.has-filter-bar:has(.menu[open]) .calendar-view-container,
+.app:has(.nav-flyout.is-open) .calendar-view-container {
   pointer-events: none;
 }
 .calendar-view-container.is-grid .calendar-event-item {
@@ -630,7 +631,6 @@ a.year-day {
   border: var(--rule-width) solid var(--color-border);
   border-radius: var(--radius-control);
   background: var(--color-surface);
-  box-shadow: var(--shadow-overlay);
   white-space: normal;
 }
 .calendar-event-item:has(:focus-visible) > .event-card,
