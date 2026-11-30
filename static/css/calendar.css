@@ -65,10 +65,20 @@
     var(--event-surface) var(--mix-event-edge),
     var(--color-text)
   );
+  position: relative;
+  padding-inline-start: var(--inset-event-text);
   border: 0;
-  border-inline-start: var(--width-event-bar) solid var(--event-bar);
   border-radius: var(--radius-event);
   background: var(--event-surface);
+}
+.calendar-event-item::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--inset-event-bar);
+  inset-inline-start: var(--inset-event-bar);
+  width: var(--width-event-bar);
+  border-radius: var(--radius-pill);
+  background: var(--event-bar);
 }
 @supports (color: oklch(from white l c h)) {
   .calendar-event-item {
@@ -175,7 +185,11 @@
   margin-block: 0 var(--space-md);
 }
 .current-time-text {
+  flex: none;
+  padding: var(--space-3xs) var(--space-xs);
   border-radius: var(--radius-pill);
+  background: var(--color-now);
+  color: var(--color-on-now);
 }
 .current-time-marker.is-spotlit .current-time-text {
   animation: now-halo var(--motion-spotlight);
@@ -186,13 +200,11 @@
 @keyframes now-halo {
   0%,
   100% {
-    background: transparent;
     box-shadow: 0 0 0 0 transparent;
   }
   10%,
   90% {
-    background: var(--color-now-soft);
-    box-shadow: 0 0 0 var(--size-spotlight-halo) var(--color-now-soft);
+    box-shadow: 0 0 0 var(--size-spotlight-halo) var(--color-now-glow);
   }
 }
 @keyframes now-line {
@@ -219,11 +231,13 @@
   flex: 1;
   border: 0;
   color: inherit;
-  border-block-start: var(--rule-width) solid currentColor;
+  border-block-start: var(--rule-accent-width) solid currentColor;
 }
 .calendar-event-item.is-past {
-  border-color: var(--color-border-muted);
   background: var(--event-surface-past);
+}
+.calendar-event-item.is-past::before {
+  opacity: var(--opacity-past-bar);
 }
 .calendar-event-item.is-past .event-title {
   color: var(--color-text-muted);
@@ -250,33 +264,15 @@
     var(--event-surface) calc(var(--course-progress) * 100%)
   );
 }
-.current-time-marker.is-line {
+.current-time-marker.is-inside {
   position: absolute;
-  inset-inline: 0;
-  z-index: var(--z-raised);
-  gap: 0;
-  margin: calc(var(--size-progress-dot) / -2) 0 0;
+  inset: var(--space-xs) var(--space-xs) auto auto;
+  width: auto;
+  margin: 0;
 }
-.calendar-event-item > .current-time-marker.is-line {
-  inset-block-start: calc(var(--course-progress) * 100%);
+.current-time-marker.is-inside > .current-time-line {
+  display: none;
 }
-.current-time-marker.is-line .current-time-text {
-  position: absolute;
-  width: var(--visually-hidden-size);
-  height: var(--visually-hidden-size);
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.current-time-marker.is-line::before {
-  content: "";
-  flex: none;
-  width: var(--size-progress-dot);
-  height: var(--size-progress-dot);
-  border-radius: var(--radius-pill);
-  background: var(--color-now);
-}
-.current-time-marker.is-line.is-spotlit::before,
 .year-day.is-spotlit {
   animation: now-ping var(--motion-spotlight);
 }
@@ -451,11 +447,6 @@ a.year-day {
   margin-block-end: 0;
   padding-inline: var(--space-xs);
 }
-.calendar-view-container.is-grid > .day-section > .current-time-marker {
-  grid-row: lead;
-  align-self: center;
-  margin: 0;
-}
 .calendar-view-container.is-grid > .current-time-marker {
   grid-row: before;
 }
@@ -524,7 +515,8 @@ a.year-day {
     var(--event-span) * var(--calendar-minute-height) - var(--space-3xs) -
       var(--rule-width)
   );
-  padding: var(--space-xs);
+  padding-block: var(--space-xs);
+  padding-inline-end: var(--space-xs);
 }
 .has-filter-bar:has(.menu[open]) .calendar-view-container,
 .app:has(.nav-flyout.is-open) .calendar-view-container {
@@ -720,8 +712,46 @@ a.year-day {
 .calendar-view-day:not(.is-grid) > .day-section {
   max-width: var(--width-day-list);
 }
-.calendar-view-container.is-grid .calendar-events-list > .current-time-marker {
+.calendar-view-container.is-grid > .day-section.is-today .calendar-events-list {
+  background-color: var(--color-today-soft);
+}
+.calendar-view-container.is-grid {
+  position: relative;
+}
+.calendar-view-container.is-grid > .current-time-marker.is-grid-line {
+  position: absolute;
+  z-index: var(--z-raised);
+  grid-row: body;
+  grid-column: 1 / -1;
   inset-block-start: calc(
     var(--calendar-offset) * var(--calendar-minute-height)
   );
+  inset-inline: 0;
+  gap: 0;
+  width: auto;
+  height: 0;
+  margin: 0;
+  pointer-events: none;
+}
+.calendar-view-container.is-grid > .current-time-marker.is-grid-line.is-early {
+  grid-row: lead;
+  inset-block-start: var(--offset-early-marker);
+}
+.is-grid-line > .current-time-line {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: var(--width-hour-axis) 0;
+  border-block-start-width: var(--rule-width);
+  opacity: var(--opacity-now-rest);
+}
+.is-grid-line::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(var(--rule-accent-width) / -2);
+  inset-inline-start: calc(
+    var(--width-hour-axis) + (100% - var(--width-hour-axis)) *
+      var(--today-column) / var(--calendar-day-count)
+  );
+  width: calc((100% - var(--width-hour-axis)) / var(--calendar-day-count));
+  border-block-start: var(--rule-accent-width) solid currentColor;
 }

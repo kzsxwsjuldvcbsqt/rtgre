@@ -388,29 +388,31 @@
         }
       });
 
-      if (ongoingItem) {
-        const courseMarker = buildTimeMarker("div", nowTimeStr);
-        courseMarker.classList.add("is-line");
-        ongoingItem.appendChild(courseMarker);
-      } else if (
-        viewContainer.classList.contains("is-grid") &&
-        nowMinutes < gridRange.start
-      ) {
-        todaySection.insertBefore(
-          buildTimeMarker("div", nowTimeStr),
-          eventsList,
-        );
-      } else if (viewContainer.classList.contains("is-grid")) {
-        const gridMarker = buildTimeMarker("li", nowTimeStr);
-        gridMarker.classList.add("is-line");
+      if (viewContainer.classList.contains("is-grid")) {
+        const gridMarker = buildTimeMarker("div", nowTimeStr);
+        gridMarker.classList.add("is-grid-line");
         gridMarker.style.setProperty(
-          "--calendar-offset",
-          Math.min(
-            Math.floor(nowMinutes) - gridRange.start,
-            gridRange.end - gridRange.start,
+          "--today-column",
+          Array.from(viewContainer.querySelectorAll(".day-section")).indexOf(
+            todaySection,
           ),
         );
-        eventsList.appendChild(gridMarker);
+        if (nowMinutes < gridRange.start) {
+          gridMarker.classList.add("is-early");
+        } else {
+          gridMarker.style.setProperty(
+            "--calendar-offset",
+            Math.min(
+              Math.floor(nowMinutes) - gridRange.start,
+              gridRange.end - gridRange.start,
+            ),
+          );
+        }
+        viewContainer.appendChild(gridMarker);
+      } else if (ongoingItem) {
+        const courseMarker = buildTimeMarker("div", nowTimeStr);
+        courseMarker.classList.add("is-inside");
+        ongoingItem.appendChild(courseMarker);
       } else if (eventsList) {
         eventsList.insertBefore(buildTimeMarker("li", nowTimeStr), nextItem);
       } else {

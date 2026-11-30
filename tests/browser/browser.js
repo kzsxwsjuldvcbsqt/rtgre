@@ -373,14 +373,14 @@
       "Simulated time marker works",
     );
     const nowMarker = cd.getElementById("current-time-marker");
-    nowMarker.classList.add("is-line", "is-spotlit");
+    nowMarker.classList.add("is-spotlit");
     assert(
       [nowMarker, nowMarker.querySelector(".current-time-line")].every(
         (part) => cw.getComputedStyle(part).transform === "none",
       ),
       "The time marker is drawn on whole pixels, even when highlighted",
     );
-    nowMarker.classList.remove("is-line", "is-spotlit");
+    nowMarker.classList.remove("is-spotlit");
     assert(
       cd
         .querySelector("#day-section-2026-09-08")
@@ -408,6 +408,27 @@
       "The time grid is fitted after the marker above it is placed",
     );
     offWeek.remove();
+    const nowWeek = await frame(
+      "classes/b3cya/index.html#view=week&layout=grid&date=2026-09-08&now=2026-09-08T09:00",
+      1440,
+    );
+    const wk = nowWeek.contentDocument;
+    const gridNow = wk.getElementById("current-time-marker");
+    const nowText = gridNow.querySelector(".current-time-text");
+    assert(
+      gridNow.classList.contains("is-grid-line") &&
+        nowText.textContent === "09:00" &&
+        nowText.getBoundingClientRect().width > 20 &&
+        nowText.getBoundingClientRect().right <=
+          wk.querySelector(".calendar-hours").getBoundingClientRect().right +
+            1 &&
+        gridNow.getBoundingClientRect().right >=
+          wk.getElementById("calendar-view-container").getBoundingClientRect()
+            .right -
+            1,
+      "In the grid, the time marker shows its time beside the hours and crosses the whole week",
+    );
+    nowWeek.remove();
     change(cw, cd.getElementById("cal-view-select"), "year");
     assert(
       cd.querySelectorAll(".calendar-event-item").length === 0 &&
@@ -457,7 +478,7 @@
       "current-time-marker",
     );
     assert(
-      !earlyMarker.classList.contains("is-line") &&
+      earlyMarker.classList.contains("is-early") &&
         earlyMarker.textContent === "06:00" &&
         earlyMarker.getBoundingClientRect().bottom <=
           gridItems[0].getBoundingClientRect().top,
