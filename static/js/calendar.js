@@ -115,6 +115,7 @@
     const searchInput = document.getElementById("cal-search-input");
     const resetBtn = document.getElementById("cal-reset-btn");
 
+    const weekStrip = document.getElementById("cal-week-strip");
     const prevBtn = document.getElementById("cal-prev-btn");
     const todayBtn = document.getElementById("cal-today-btn");
     const nextBtn = document.getElementById("cal-next-btn");
@@ -388,29 +389,31 @@
         }
       });
 
-      if (ongoingItem) {
-        const courseMarker = buildTimeMarker("div", nowTimeStr);
-        courseMarker.classList.add("is-line");
-        ongoingItem.appendChild(courseMarker);
-      } else if (
-        viewContainer.classList.contains("is-grid") &&
-        nowMinutes < gridRange.start
-      ) {
-        todaySection.insertBefore(
-          buildTimeMarker("div", nowTimeStr),
-          eventsList,
-        );
-      } else if (viewContainer.classList.contains("is-grid")) {
-        const gridMarker = buildTimeMarker("li", nowTimeStr);
-        gridMarker.classList.add("is-line");
+      if (viewContainer.classList.contains("is-grid")) {
+        const gridMarker = buildTimeMarker("div", nowTimeStr);
+        gridMarker.classList.add("is-grid-line");
         gridMarker.style.setProperty(
-          "--calendar-offset",
-          Math.min(
-            Math.floor(nowMinutes) - gridRange.start,
-            gridRange.end - gridRange.start,
+          "--today-column",
+          Array.from(viewContainer.querySelectorAll(".day-section")).indexOf(
+            todaySection,
           ),
         );
-        eventsList.appendChild(gridMarker);
+        if (nowMinutes < gridRange.start) {
+          gridMarker.classList.add("is-early");
+        } else {
+          gridMarker.style.setProperty(
+            "--calendar-offset",
+            Math.min(
+              Math.floor(nowMinutes) - gridRange.start,
+              gridRange.end - gridRange.start,
+            ),
+          );
+        }
+        viewContainer.appendChild(gridMarker);
+      } else if (ongoingItem) {
+        const courseMarker = buildTimeMarker("div", nowTimeStr);
+        courseMarker.classList.add("is-inside");
+        ongoingItem.appendChild(courseMarker);
       } else if (eventsList) {
         eventsList.insertBefore(buildTimeMarker("li", nowTimeStr), nextItem);
       } else {
@@ -593,9 +596,85 @@
         resetBtn.hidden = !state.evals && !state.withTeacher && !state.search;
       }
       renderCalendarView(currentClassEvents);
+      renderWeekStrip();
       updateTimeMarker();
       spotlightNow();
     }
+
+    function renderWeekStrip() {
+      const shown = mobileQuery.matches && state.view === "day";
+      weekStrip.hidden = !shown;
+      weekStrip.replaceChildren();
+      if (!shown) return;
+      const todayIso = formatISODate(getNowDate().date);
+      const cursor = parseISODate(state.date);
+      cursor.setDate(cursor.getDate() - ((cursor.getDay() + 6) % 7));
+      for (let step = 0; step < dayNames.length; step++) {
+        const weekday = cursor.getDay() || 7;
+        const iso = formatISODate(cursor);
+        const reachable = cursor >= minDate && cursor <= maxDate;
+        cursor.setDate(cursor.getDate() + 1);
+        if (allowedDays.indexOf(weekday) === -1) continue;
+        const day = document.createElement("button");
+        day.type = "button";
+        day.className = "week-strip-day";
+        day.disabled = !reachable;
+        day.setAttribute("aria-pressed", iso === state.date ? "true" : "false");
+        if (iso === todayIso) day.setAttribute("aria-current", "date");
+        day.appendChild(
+          document.createTextNode(labels.days_short[weekday - 1]),
+        );
+        const number = document.createElement("strong");
+        number.textContent = Number(iso.substring(8));
+        day.appendChild(number);
+        if (
+          currentClassEvents.some(function (ev) {
+            return (
+              ev.start.substring(0, 10) === iso &&
+              ev.category &&
+              categoryMap[ev.category]
+            );
+          })
+        )
+          day.classList.add("has-evaluation");
+        day.addEventListener("click", function () {
+          state.date = iso;
+          updateControlsFromState();
+          render();
+        });
+        weekStrip.appendChild(day);
+      }
+    }
+
+    let swipeStart = null;
+    viewContainer.addEventListener(
+      "touchstart",
+      function (event) {
+        swipeStart =
+          event.touches.length === 1 &&
+          mobileQuery.matches &&
+          state.view === "day"
+            ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
+            : null;
+      },
+      { passive: true },
+    );
+    viewContainer.addEventListener(
+      "touchend",
+      function (event) {
+        if (!swipeStart) return;
+        const across = event.changedTouches[0].clientX - swipeStart.x;
+        const along = event.changedTouches[0].clientY - swipeStart.y;
+        swipeStart = null;
+        if (
+          Math.abs(across) < calendarConfig.swipe_distance_px ||
+          Math.abs(across) < calendarConfig.swipe_slope * Math.abs(along)
+        )
+          return;
+        AppUtils.press(across < 0 ? nextBtn : prevBtn);
+      },
+      { passive: true },
+    );
 
     const calendarView = CalendarView.create({
       currentClassId,

@@ -12,6 +12,8 @@
     5
   ],
   "search_delay_ms": 250,
+  "swipe_distance_px": 60,
+  "swipe_slope": 2,
   "time_marker_interval_ms": 60000,
   "year_load_hours": [2, 4, 6],
   "breaks": [
