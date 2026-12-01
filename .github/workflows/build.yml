@@ -24,6 +24,9 @@ permissions:
 env:
   # renovate: datasource=github-releases depName=jdx/mise extractVersion=^v(?<version>.+)$
   MISE_VERSION: '2026.11.11'
+  # Seuls les outils demandés à « Install pinned tools » sont installés : une tâche mise n'installe pas
+  # d'office les autres outils de mise.toml, dont ce workflow n'a pas besoin.
+  MISE_TASK_RUN_AUTO_INSTALL: false
   EX_TEMPFAIL: 75
   STALE_AFTER_HOURS: 24
   AUTOMATIC: ${{ github.event_name == 'schedule' || inputs.automatic == true }}
