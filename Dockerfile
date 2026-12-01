@@ -2,6 +2,9 @@
 # $SCHEDULE_OUTPUT_ROOT/dist, puis s'arrête. Le code reste en lecture seule.
 # L'image de base est épinglée par empreinte ; Renovate la tient à jour.
 FROM python:3.14.10-alpine3.24@sha256:5862d971d1f0ae26b258cefa4e893556b1d3aba81bd2ff30888704ad378bab67 AS python
+# L'image de base est reconstruite moins souvent qu'Alpine ne publie ses correctifs de sécurité :
+# ils sont appliqués ici, pour les deux étapes.
+RUN apk upgrade --no-cache
 
 FROM python AS dependencies
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
