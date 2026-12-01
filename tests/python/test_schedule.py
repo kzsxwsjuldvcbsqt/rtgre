@@ -786,6 +786,10 @@ class ScheduleTests(unittest.TestCase):
                         self.assertIn(f'data-tracker="{audience["tracker"]}"', found.group())
                         self.assertIn(f'data-website-id="{audience["website_id"]}"', found.group())
                         self.assertIn(f'data-domain="{audience["domain"]}"', found.group())
+                        self.assertIn(
+                            f'data-visitor-months="{audience["visitor_lifetime_months"]}"',
+                            found.group(),
+                        )
                 files = {section.id: section.file for section in config.sections}
                 settings = list(Path(directory).rglob(files["settings"]))
                 notices = list(Path(directory).rglob(files["notice"]))
@@ -799,7 +803,14 @@ class ScheduleTests(unittest.TestCase):
                     html = page.read_text()
                     self.assertNotIn("data-color-scheme-choice", html)
                     self.assertEqual(
-                        str(escape(self.config.labels["notice"]["audience_text"])) in html,
+                        str(
+                            escape(
+                                self.config.labels["notice"]["audience_text"].format(
+                                    months=self.config.site["audience"]["visitor_lifetime_months"]
+                                )
+                            )
+                        )
+                        in html,
                         configured,
                     )
                     self.assertEqual(f'{files["settings"]}#audience"' in html, configured)

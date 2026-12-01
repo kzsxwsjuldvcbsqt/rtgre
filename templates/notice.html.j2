@@ -30,7 +30,7 @@
 <li class="box-row setting-row"><span class="box-row-main"><span class="setting-name">{{ labels.notice.indexing_name }}</span><span class="setting-help">{{ labels.notice.indexing_text }}</span></span></li>
 <li class="box-row setting-row"><span class="box-row-main"><span class="setting-name">{{ labels.notice.server_name }}</span><span class="setting-help">{{ labels.notice.server_text }}</span></span></li>
 {% if 'audience' in site %}
-<li class="box-row setting-row"><span class="box-row-main"><span class="setting-name">{{ labels.notice.audience_name }}</span><span class="setting-help">{{ labels.notice.audience_text }} <a href="{{ url_for(('classes/' ~ class_config.id ~ '/' if class_config else '') ~ section_files.settings) }}#audience">{{ labels.notice.audience_link }}</a></span></span></li>
+<li class="box-row setting-row"><span class="box-row-main"><span class="setting-name">{{ labels.notice.audience_name }}</span><span class="setting-help">{{ labels.notice.audience_text.format(months=site.audience.visitor_lifetime_months) }} <a href="{{ url_for(('classes/' ~ class_config.id ~ '/' if class_config else '') ~ section_files.settings) }}#audience">{{ labels.notice.audience_link }}</a></span></span></li>
 {% endif %}
 </ul>
 </section>

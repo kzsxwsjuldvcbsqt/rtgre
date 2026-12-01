@@ -3,10 +3,19 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 
-function load(hostname, stored) {
+const MONTHS = 13;
+
+function load(hostname, stored, now) {
   const storage = new Map(Object.entries(stored || {}));
   const appended = [];
+  let drawn = 0;
   const context = {
+    Date: class extends Date {
+      static now() {
+        return now === undefined ? Date.now() : now;
+      }
+    },
+    crypto: { randomUUID: () => "visitor-" + ++drawn },
     AppUtils: { onDOMReady() {} },
     localStorage: {
       getItem: (key) => (storage.has(key) ? storage.get(key) : null),
@@ -19,6 +28,8 @@ function load(hostname, stored) {
           tracker: "/mesure.js",
           websiteId: "00000000-0000-4000-8000-000000000000",
           domain: "example.org",
+          visitorKey: "audience_visitor",
+          visitorMonths: String(MONTHS),
         },
       },
       createElement: () => ({ dataset: {} }),
@@ -58,4 +69,45 @@ test("remembers the choice and tells the tracker to stop at once", () => {
   audience.choose(true);
   assert.equal(audience.refused(), false);
   assert.equal(storage.has("umami.disabled"), false);
+});
+
+test("gives the tracker the same random visitor id on every visit", () => {
+  const first = load("example.org", {}, 1000);
+  const id = first.appended[0].dataset.distinctId;
+  assert.equal(id, "visitor-1");
+  assert.equal(first.appended[0].dataset.excludeHash, "true");
+  const again = load("example.org", Object.fromEntries(first.storage), 5000);
+  assert.equal(again.appended[0].dataset.distinctId, id);
+});
+
+test("replaces the visitor id once its lifetime is over", () => {
+  const since = Date.UTC(2026, 0, 15);
+  const stored = {
+    audience_visitor: JSON.stringify({ id: "old", since }),
+  };
+  const end = new Date(since);
+  end.setMonth(end.getMonth() + MONTHS);
+  assert.equal(
+    load("example.org", stored, end.getTime() - 1).appended[0].dataset
+      .distinctId,
+    "old",
+  );
+  assert.equal(
+    load("example.org", stored, end.getTime()).appended[0].dataset.distinctId,
+    "visitor-1",
+  );
+});
+
+test("creates no visitor id for a refusal or outside production", () => {
+  assert.equal(
+    load("example.org", { audience_opt_out: "1" }).storage.has(
+      "audience_visitor",
+    ),
+    false,
+  );
+  assert.equal(load("localhost").storage.has("audience_visitor"), false);
+  const { audience, storage } = load("example.org");
+  assert.equal(storage.has("audience_visitor"), true);
+  audience.choose(false);
+  assert.equal(storage.has("audience_visitor"), false);
 });
