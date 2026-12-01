@@ -1013,6 +1013,7 @@ class ScheduleTests(unittest.TestCase):
             self.config.labels["site_description"].format(program=self.config.site["program"])
         )
         self.assertIn(f'<meta name="description" content="{description}">', page)
+        self.assertIn(f'<p class="picker-intro">{description}</p>', unhosted)
         self.assertIn(f'<meta property="og:description" content="{description}">', page)
         self.assertRegex(page, r'<meta property="og:title" content="[^"]+ - ' + cls.label)
         self.assertIn(

@@ -1,6 +1,12 @@
 .class-picker {
   width: min(100%, var(--width-center-content));
 }
+.picker-intro {
+  margin: 0 0 var(--space-xl);
+  color: var(--color-text-muted);
+  text-align: center;
+  text-wrap: balance;
+}
 .picker-step + .picker-step {
   margin-block-start: var(--space-2xl);
 }
@@ -65,7 +71,7 @@ html.js-enabled .class-picker {
   display: grid;
 }
 html.js-enabled .class-picker > .picker-step {
-  grid-area: 1 / 1;
+  grid-area: 2 / 1;
   align-self: center;
   margin: 0;
   opacity: 0;
