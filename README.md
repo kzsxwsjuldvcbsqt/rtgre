@@ -347,7 +347,7 @@ Une modification fusionnée sur `main` est en ligne une dizaine de minutes plus 
 
 ### Image du générateur
 
-Le workflow `.github/workflows/image.yml` construit l'image du générateur à partir du `Dockerfile`, pour `linux/amd64` et `linux/arm64`. Il la publie sur `ghcr.io/kzsxwsjuldvcbsqt/rtgre` à chaque changement du site sur `main`. C'est elle que [rtgre-platform](https://github.com/kzsxwsjuldvcbsqt/rtgre-platform) déploie, en la référençant par son empreinte.
+Le workflow `.github/workflows/image.yml` construit l'image du générateur à partir du `Dockerfile`, pour `linux/amd64` et `linux/arm64`. Il la publie sur `ghcr.io/kzsxwsjuldvcbsqt/rtgre` à chaque changement du site sur `main`. C'est elle que [rtgre-platform](https://github.com/kzsxwsjuldvcbsqt/rtgre-platform) déploie, en la référençant par son empreinte. Son image de base est épinglée par empreinte, et ses paquets système sont mis à niveau à la construction : l'image embarque ainsi les correctifs de sécurité d'Alpine sans attendre que l'image officielle de Python soit reconstruite.
 
 - L'image part d'Alpine, épinglée par empreinte. Chaque dépendance Python y est installée depuis `requirements.txt` et vérifiée par son empreinte. pip est retiré de l'image finale.
 - Le générateur tourne sous un utilisateur sans privilège (65532), avec un système de fichiers en lecture seule. Il publie le site dans `$SCHEDULE_OUTPUT_ROOT/dist`, `/srv/site/dist` par défaut, puis s'arrête.
