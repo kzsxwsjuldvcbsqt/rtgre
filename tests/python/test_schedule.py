@@ -1024,6 +1024,21 @@ class ScheduleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "share"):
             validate_site_config(self.config.site)
 
+    def test_settings_explain_how_to_install_the_site(self):
+        cls = self.classes[0]
+        settings_file = next(s.file for s in self.config.sections if s.id == "settings")
+        with tempfile.TemporaryDirectory() as directory:
+            render_site(self.config, {}, output_dir=directory)
+            root = Path(directory)
+            pages = [(root / settings_file).read_text()]
+            pages.append((root / "classes" / cls.id / settings_file).read_text())
+            calendar = (root / "classes" / cls.id / "index.html").read_text()
+        for page in pages:
+            self.assertIn("static/js/install.js", page)
+            self.assertIn("data-install-button hidden", page)
+            self.assertIn(str(escape(self.config.labels["install"]["help"])), page)
+        self.assertNotIn("install.js", calendar)
+
     def test_site_publishes_its_generation_time_for_open_pages(self):
         app = self.config.site["app"]
         with tempfile.TemporaryDirectory() as directory:

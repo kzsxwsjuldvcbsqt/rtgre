@@ -198,6 +198,13 @@
     "audience_counted": "Me compter",
     "audience_refused": "Ne pas me compter"
   },
+  "install": {
+    "title": "Application",
+    "name": "Installer {title}",
+    "help": "Le site s'ouvre alors depuis l'écran d'accueil et reste consultable sans réseau. Sur iPhone : bouton Partager, puis « Sur l'écran d'accueil ». Sur Android : menu du navigateur, puis « Ajouter à l'écran d'accueil ».",
+    "button": "Installer",
+    "installed": "Le site est installé sur cet appareil."
+  },
   "notice": {
     "title": "À savoir",
     "site_title": "Le site",

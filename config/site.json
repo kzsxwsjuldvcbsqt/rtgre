@@ -137,6 +137,7 @@
     "worker_file": "sw.js",
     "offline_file": "hors-ligne.html",
     "version_file": "version.json",
+    "installed_media_query": "(display-mode: standalone)",
     "version_check_minutes": 5,
     "cache_name": "rtgre-v1",
     "network_timeout_ms": 4000,

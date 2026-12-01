@@ -995,6 +995,28 @@
       pressed() === automaticChoice && themed(sd) === scheduledTheme,
       "The automatic choice restores the scheduled theme",
     );
+    const installButton = sd.querySelector("[data-install-button]");
+    const offered = installButton.hidden;
+    let prompts = 0;
+    const offer = new settings.contentWindow.Event("beforeinstallprompt", {
+      cancelable: true,
+    });
+    offer.prompt = () => prompts++;
+    settings.contentWindow.dispatchEvent(offer);
+    const shown = !installButton.hidden && offer.defaultPrevented;
+    installButton.click();
+    assert(
+      offered && shown && prompts === 1 && installButton.hidden,
+      "The install button appears only when the browser offers it, and asks once",
+    );
+    settings.contentWindow.dispatchEvent(
+      new settings.contentWindow.Event("appinstalled"),
+    );
+    assert(
+      sd.querySelector("[data-install-help]").textContent ===
+        sd.querySelector("[data-install-help]").dataset.installed,
+      "Once installed, the settings say so",
+    );
     settings.remove();
     const installed = await frame(
       "classes/b3cya/index.html#view=week&date=2026-09-08",
