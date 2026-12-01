@@ -193,7 +193,7 @@
     "agenda_title": "Agenda",
     "privacy_title": "Confidentialité",
     "audience": "Mesure d'audience",
-    "audience_help": "Sans cookie. Ton choix reste dans ce navigateur.",
+    "audience_help": "Sans cookie, avec un numéro tiré au hasard. Ton choix reste dans ce navigateur.",
     "audience_counted": "Me compter",
     "audience_refused": "Ne pas me compter"
   },
@@ -225,7 +225,7 @@
     "server_name": "Journaux du serveur",
     "server_text": "Le serveur qui héberge le site note chaque page demandée, pour repérer les pannes. Il ne garde jamais ton adresse IP : seulement son début, qui désigne un réseau et non une personne. Ces relevés sont détruits au bout de quatorze jours au plus.",
     "audience_name": "Mesure d'audience",
-    "audience_text": "Le site mesure son audience avec un outil hébergé sur ce même serveur, sans cookie : pages consultées, boutons utilisés, durée de la visite, type d'appareil et de navigateur, et la ville approximative que donne ton adresse IP, qui n'est pas conservée. Rien ne t'identifie ni ne te suit sur d'autres sites, et ces chiffres ne sont transmis à personne.",
+    "audience_text": "Le site mesure son audience avec un outil hébergé sur ce même serveur : pages consultées, boutons utilisés, durée de la visite, type d'appareil et de navigateur, et la ville approximative que donne ton adresse IP, qui n'est pas conservée. Pour ne pas compter plusieurs fois la même personne, ton navigateur garde un numéro tiré au hasard : il ne contient rien sur toi, ce n'est pas un cookie, et il est remplacé au bout de {months} mois au plus. Rien ne te suit sur d'autres sites, et ces chiffres ne sont transmis à personne. Refuser d'être compté efface ce numéro.",
     "audience_link": "Refuser d'être compté, dans les réglages"
   },
   "page_404": {

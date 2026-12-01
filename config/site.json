@@ -29,7 +29,9 @@
   "audience": {
     "tracker": "/mesure.js",
     "website_id": "8cb8d8c2-3a9c-41d3-929f-7f353cb8f2ee",
-    "domain": "rtgre.fr"
+    "domain": "rtgre.fr",
+    "visitor_key": "audience_visitor",
+    "visitor_lifetime_months": 13
   },
   "favicons": [
     {

@@ -96,6 +96,9 @@ def validate_site_config(site: dict):
             str(audience.get("website_id", "")),
         )
         or not re.fullmatch(r"[a-z0-9]([a-z0-9.-]*[a-z0-9])?", str(audience.get("domain", "")))
+        or not re.fullmatch(r"[a-z_]+", str(audience.get("visitor_key", "")))
+        or type(audience.get("visitor_lifetime_months")) is not int
+        or not 1 <= audience["visitor_lifetime_months"] <= 13
     ):
         raise ValueError("Invalid configuration: audience")
 
