@@ -109,9 +109,21 @@ def render_site(
             themes.append({**theme, "stylesheet": files["stylesheet"]})
     scheduled_theme = active_theme(app_config.themes, today or now.date())
 
+    share_image = app_config.site["share"]["image"]
+    public_domain = (app_config.site.get("custom_domain") or "").strip()
+    share_image_url = (
+        f"https://{public_domain}/static/{share_image}"
+        if public_domain and (Path(static_dir) / share_image).is_file()
+        else ""
+    )
+
     section_files = {section.id: section.file for section in app_config.sections if section.file}
     env.globals.update(
         generated_iso=now.isoformat(timespec="seconds"),
+        site_description=app_config.labels["site_description"].format(
+            program=app_config.site["program"]
+        ),
+        share_image_url=share_image_url,
         themes=themes,
         theme_choices=app_config.themes["choices"],
         accents=app_config.themes["accents"],

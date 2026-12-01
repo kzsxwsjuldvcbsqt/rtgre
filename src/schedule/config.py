@@ -74,6 +74,11 @@ def validate_site_config(site: dict):
         path = PurePosixPath(site[key])
         if path.is_absolute() or len(path.parts) != 1 or path.name in ("", ".", ".."):
             raise ValueError(f"Invalid configured directory: {key}")
+    share = site["share"]
+    if not valid_relative_file(share["image"]) or any(
+        type(share[key]) is not int or share[key] <= 0 for key in ("image_width", "image_height")
+    ):
+        raise ValueError("Invalid share configuration")
     policy = site.get("content_security_policy")
     if (
         not isinstance(policy, dict)

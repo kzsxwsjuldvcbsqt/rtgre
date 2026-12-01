@@ -12,6 +12,7 @@
   "custom_domain": "rtgre.fr",
   "github_url": "https://github.com/kzsxwsjuldvcbsqt/rtgre",
   "feedback_url": "https://github.com/kzsxwsjuldvcbsqt/rtgre/issues/new",
+  "share": { "image": "partage.png", "image_width": 1200, "image_height": 630 },
   "robots_txt": "User-agent: *\nDisallow:\n",
   "content_security_policy": {
     "default-src": ["'none'"],

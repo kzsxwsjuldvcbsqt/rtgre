@@ -997,6 +997,33 @@ class ScheduleTests(unittest.TestCase):
         )
         self.assertEqual(event.teachers, ("Jérôme M.",))
 
+    def test_pages_describe_themselves_to_link_previews(self):
+        cls = self.classes[0]
+        share = self.config.site["share"]
+        domain = self.config.site["custom_domain"]
+        with tempfile.TemporaryDirectory() as directory:
+            render_site(
+                self.config, {cls.id: sample_events(self.config, cls)}, output_dir=directory
+            )
+            page = (Path(directory) / "classes" / cls.id / "index.html").read_text()
+            self.config.site["custom_domain"] = ""
+            render_site(self.config, {}, output_dir=directory)
+            unhosted = (Path(directory) / "index.html").read_text()
+        description = escape(
+            self.config.labels["site_description"].format(program=self.config.site["program"])
+        )
+        self.assertIn(f'<meta name="description" content="{description}">', page)
+        self.assertIn(f'<meta property="og:description" content="{description}">', page)
+        self.assertRegex(page, r'<meta property="og:title" content="[^"]+ - ' + cls.label)
+        self.assertIn(
+            f'<meta property="og:image" content="https://{domain}/static/{share["image"]}">', page
+        )
+        self.assertTrue((Path("static") / share["image"]).is_file())
+        self.assertNotIn("og:image", unhosted)
+        self.config.site["share"]["image_width"] = 0
+        with self.assertRaisesRegex(ValueError, "share"):
+            validate_site_config(self.config.site)
+
     def test_build_lock_excludes_a_second_publisher(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "dist"

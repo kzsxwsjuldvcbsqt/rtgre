@@ -257,6 +257,7 @@
     "teachers": "Enseignants",
     "groups": "Groupes"
   },
+  "site_description": "Emploi du temps, évaluations et notes du {program}, à jour toutes les heures.",
   "groups_all": "Toutes les classes",
   "list_separator": ", ",
   "unofficial_notice": "Site non officiel",

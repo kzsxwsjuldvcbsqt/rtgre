@@ -168,7 +168,8 @@ Il n'y a pas de serveur applicatif, pas d'API privée, pas de base de données, 
 │   ├── themes/          # thèmes temporaires, un dossier par thème
 │   ├── vendor/pdfjs/    # lecture des relevés PDF (pdf.js)
 │   ├── favicon.svg      # icône d'onglet : monogramme du site, tracé avec Inter
-│   └── *.png            # ses versions PNG, pour les navigateurs sans SVG et l'écran d'accueil
+│   ├── partage.png      # image d'aperçu quand un lien du site est partagé
+│   └── *.png            # versions PNG de l'icône, pour les navigateurs sans SVG et l'écran d'accueil
 ├── tests/
 │   ├── python/
 │   ├── javascript/
@@ -248,7 +249,7 @@ Le comportement et le contenu du site sont décrits dans `config/`.
 
 | Fichier | Rôle |
 | --- | --- |
-| `config/site.json` | identité du site (`title`, son nom, affiché dans la barre latérale et les onglets ; `program`, la formation, qui nomme les agendas et figure en pied de page), année, ADE, Chamilo, formats, enseignants et options générales |
+| `config/site.json` | identité du site (`title`, son nom, affiché dans la barre latérale et les onglets ; `program`, la formation, qui nomme les agendas et figure en pied de page), image d'aperçu des liens partagés (`share`), année, ADE, Chamilo, formats, enseignants et options générales |
 | `config/classes.json` | formations, classes, parcours, statuts et identifiants de ressources ADE |
 | `config/categories.json` | règles de reconnaissance des évaluations et marqueurs |
 | `config/curriculum.json` | semestres, parcours, modules, UE et coefficients |
