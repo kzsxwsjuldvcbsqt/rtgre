@@ -204,6 +204,20 @@
       nd.getElementById("synth-annual-ue1").textContent === "",
       "A unit annual average waits for both semesters",
     );
+    const gaugeRow = nd.getElementById("synth-annual-ue1").parentElement;
+    assert(
+      gaugeRow.classList.contains("has-gauge") &&
+        !gaugeRow.classList.contains("is-below") &&
+        Math.abs(
+          Number(gaugeRow.style.getPropertyValue("--gauge")) * 20 -
+            Number(nd.getElementById("synth-s5-ue1").textContent),
+        ) < 0.01 &&
+        nw.getComputedStyle(gaugeRow).backgroundImage.includes("gradient") &&
+        !nd
+          .getElementById("avg-s5")
+          .parentElement.classList.contains("has-gauge"),
+      "Each unit draws its average so far as a gauge against the pass mark",
+    );
     let exportedBlob;
     nw.URL.createObjectURL = (blob) => {
       exportedBlob = blob;

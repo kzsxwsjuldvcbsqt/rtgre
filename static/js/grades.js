@@ -163,6 +163,14 @@
       markResult(element, value);
     }
 
+    function showGauge(row, value) {
+      const known = value !== null && value !== undefined;
+      row.classList.toggle("has-gauge", known);
+      row.classList.toggle("is-below", known && value < passMark);
+      if (known) row.style.setProperty("--gauge", (value / maxVal).toFixed(4));
+      else row.style.removeProperty("--gauge");
+    }
+
     function showNeeds(needs) {
       const list = document.getElementById("grades-needs");
       const head = document.getElementById("grades-needs-head");
@@ -244,6 +252,7 @@
           return averages.units[id] !== null;
         });
         panelTable.hidden = !hasAverage;
+        panelTable.style.setProperty("--gauge-mark", passMark / maxVal);
         panelEmpty.hidden = hasAverage;
         const panelToggle = document.getElementById("grades-panel-toggle");
         if (panelToggle) panelToggle.hidden = !hasAverage;
@@ -259,9 +268,19 @@
           const unitId = au.units[sem.id];
           return !unitId || averages.units[unitId] !== null;
         });
-        showAverage(
-          document.getElementById("synth-annual-" + au.id),
-          complete ? averages.annualUnits[au.id] : null,
+        const annual = document.getElementById("synth-annual-" + au.id);
+        showAverage(annual, complete ? averages.annualUnits[au.id] : null);
+        showGauge(
+          annual.parentElement,
+          complete
+            ? averages.annualUnits[au.id]
+            : gradesConfig.semesters
+                .map(function (sem) {
+                  return averages.units[au.units[sem.id]];
+                })
+                .find(function (value) {
+                  return value !== null && value !== undefined;
+                }),
         );
       });
     }
