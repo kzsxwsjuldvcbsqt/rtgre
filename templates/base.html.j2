@@ -40,6 +40,9 @@
   data-soon-days="{{ site.evaluations.soon_days }}"
   data-relative-days-max="{{ site.evaluations.relative_days_max }}"
   data-relative-weeks-max="{{ site.evaluations.relative_weeks_max }}"
+  data-generated="{{ generated_iso }}"
+  data-version="{{ url_for(site.app.version_file) }}"
+  data-version-check-minutes="{{ site.app.version_check_minutes }}"
 ></script>
 {% if 'audience' in site %}
 <script defer src="{{ url_for('static/js/audience.js') }}"

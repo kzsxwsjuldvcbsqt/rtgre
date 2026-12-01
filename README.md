@@ -148,7 +148,7 @@ Le chargement des pages est gardé léger sans outil de construction supplément
 
 Le dossier `static/js/` contient la logique exécutée dans le navigateur : le calendrier, les filtres des évaluations, le calcul des notes, l'import et l'export JSON, ainsi qu'un accès protégé aux données modifiables entre plusieurs onglets.
 
-Le calendrier de la classe courante est intégré dans la page générée, sans requête supplémentaire. La seule requête que le site émet est celle de la mesure d'audience, vers son propre nom. Les notes utilisent `localStorage` ; les filtres et réglages temporaires utilisent selon la page `sessionStorage` ou l'URL.
+Le calendrier de la classe courante est intégré dans la page générée, sans requête supplémentaire. Le site n'émet que deux requêtes, vers son propre nom : celle de la mesure d'audience, et la lecture de `version.json`, l'heure de la dernière génération. Une page restée ouverte la relit de temps en temps (`app.version_check_minutes` dans `config/site.json`) et se recharge quand une génération plus récente existe, jamais pendant une saisie ni quand un menu, un volet ou la carte d'un cours est ouvert, et une seule fois par génération. Les notes utilisent `localStorage` ; les filtres et réglages temporaires utilisent selon la page `sessionStorage` ou l'URL.
 
 Il n'y a pas de serveur applicatif, pas d'API privée, pas de base de données, pas de système de compte ni d'authentification. Les notes ne sont pas envoyées vers un serveur. Le serveur web ne fait que distribuer les fichiers générés.
 

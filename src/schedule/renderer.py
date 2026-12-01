@@ -259,6 +259,10 @@ def render_site(
         )
         (out_path / message_file).write_text(message_html, encoding="utf-8")
 
+    (out_path / app["version_file"]).write_text(
+        json.dumps({"generated": now.isoformat(timespec="seconds")}), encoding="utf-8"
+    )
+
     static_root = Path(static_dir)
     (out_path / app["manifest_file"]).write_text(
         json.dumps(

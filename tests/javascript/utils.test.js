@@ -150,7 +150,18 @@ test("data freshness is worded in minutes, then in hours", () => {
 });
 
 function runningPage(start) {
-  const page = { handlers: {}, timers: [], now: start, line: null };
+  const page = {
+    handlers: {},
+    timers: [],
+    now: start,
+    line: null,
+    published: null,
+    requests: [],
+    reloads: 0,
+    focused: null,
+    opened: null,
+    session: new Map(),
+  };
   const line = { dataset: {}, textContent: "" };
   line.dataset.fresh = new Date(start).toISOString();
   line.dataset.label = "Données à jour {delay}";
@@ -168,17 +179,46 @@ function runningPage(start) {
     setTimeout: (callback, delay) => page.timers.push({ callback, delay }),
     clearTimeout() {},
     addEventListener: (type, handler) => (page.handlers[type] = handler),
+    location: { reload: () => page.reloads++ },
+    sessionStorage: {
+      getItem: (key) => (page.session.has(key) ? page.session.get(key) : null),
+      setItem: (key, value) => page.session.set(key, value),
+    },
+    fetch: (address, options) => {
+      page.requests.push([address, options.cache]);
+      return Promise.resolve({
+        ok: page.published !== null,
+        json: () => ({ generated: page.published }),
+      });
+    },
     document: {
       readyState: "complete",
       hidden: false,
-      currentScript: { dataset: { language: "fr", timezone: "Europe/Paris" } },
+      get activeElement() {
+        return page.focused;
+      },
+      currentScript: {
+        dataset: {
+          language: "fr",
+          timezone: "Europe/Paris",
+          generated: new Date(start).toISOString(),
+          version: "../../version.json",
+          versionCheckMinutes: "5",
+        },
+      },
       body: { classList: { add() {} } },
       addEventListener: (type, handler) => (page.handlers[type] = handler),
       dispatchEvent() {},
-      querySelector: (selector) => (selector === "[data-fresh]" ? line : null),
+      querySelector: (selector) =>
+        selector === "[data-fresh]"
+          ? line
+          : selector.startsWith(".is-overlay-open")
+            ? page.opened
+            : null,
       querySelectorAll: () => [],
     },
   };
+  sandbox.window = sandbox;
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync("static/js/utils.js", "utf8"), sandbox);
   page.document = sandbox.document;
@@ -210,4 +250,44 @@ test("displayed times follow the clock without any action", () => {
   assert.equal(shown(), "Données à jour il y a 2 h");
   assert.deepEqual(ticks, [false, true]);
   assert.equal(page.timers.length, scheduled + 1);
+});
+
+test("an open page reloads once for a newer generation, never mid-action", async () => {
+  const start = Date.parse("2026-11-18T08:00:00+01:00");
+  const page = runningPage(start);
+  const settle = () => new Promise((resolve) => setImmediate(resolve));
+  const tick = async (minutes) => {
+    page.now += minutes * 60000;
+    page.timers.at(-1).callback();
+    await settle();
+  };
+  const newer = new Date(start + 3600000).toISOString();
+
+  await tick(4);
+  assert.equal(page.requests.length, 0);
+  await tick(1);
+  assert.deepEqual(page.requests, [["../../version.json", "no-store"]]);
+  assert.equal(page.reloads, 0);
+
+  page.published = new Date(start).toISOString();
+  await tick(5);
+  assert.equal(page.reloads, 0);
+
+  page.published = newer;
+  page.focused = { matches: () => true };
+  await tick(5);
+  page.focused = { matches: () => false };
+  page.opened = {};
+  await tick(5);
+  assert.equal(page.requests.length, 2);
+  assert.equal(page.reloads, 0);
+
+  page.opened = null;
+  await tick(1);
+  assert.equal(page.reloads, 1);
+  await tick(5);
+  assert.equal(page.reloads, 1);
+
+  assert.equal(page.utils.supersedes(newer, newer, null), false);
+  assert.equal(page.utils.supersedes("unreadable", newer, null), false);
 });

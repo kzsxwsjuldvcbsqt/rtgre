@@ -136,6 +136,8 @@
     "manifest_file": "manifest.json",
     "worker_file": "sw.js",
     "offline_file": "hors-ligne.html",
+    "version_file": "version.json",
+    "version_check_minutes": 5,
     "cache_name": "rtgre-v1",
     "network_timeout_ms": 4000,
     "background_color": "#ffffff",

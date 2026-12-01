@@ -99,6 +99,59 @@
       clockTimer = setTimeout(runClock, untilNextMinute(Date.now()));
   }
 
+  const RELOADED_KEY = "reloaded_version";
+  const TYPING =
+    'input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea, [contenteditable]';
+  const OPENED =
+    '.is-overlay-open, .nav-flyout.is-open, .has-pinned, details.menu[open], .choice-trigger[aria-expanded="true"]';
+
+  function busy() {
+    const active = document.activeElement;
+    return (
+      (active !== null && active.matches(TYPING)) ||
+      document.querySelector(OPENED) !== null
+    );
+  }
+
+  function supersedes(published, shown, reloadedFor) {
+    return (
+      Date.parse(published) > Date.parse(shown) && published !== reloadedFor
+    );
+  }
+
+  let versionChecked = Date.now();
+
+  function followVersion() {
+    const now = Date.now();
+    if (
+      !settings.version ||
+      busy() ||
+      now - versionChecked <
+        Number(settings.versionCheckMinutes) * MS_PER_MINUTE
+    )
+      return;
+    versionChecked = now;
+    fetch(settings.version, { cache: "no-store" })
+      .then(function (response) {
+        return response.ok ? response.json() : null;
+      })
+      .then(function (version) {
+        if (
+          !version ||
+          busy() ||
+          !supersedes(
+            version.generated,
+            settings.generated,
+            safeStorageGet(RELOADED_KEY, true),
+          )
+        )
+          return;
+        safeStorageSet(RELOADED_KEY, version.generated, true);
+        global.location.reload();
+      })
+      .catch(function () {});
+  }
+
   function showFreshness(language) {
     const line = document.querySelector("[data-fresh]");
     if (!line) return;
@@ -266,6 +319,7 @@
     hoursSince: hoursSince,
     age: age,
     untilNextMinute: untilNextMinute,
+    supersedes: supersedes,
     onClock: onClock,
     bindShortcuts: bindShortcuts,
     press: press,
@@ -290,6 +344,7 @@
     onClock(function () {
       showStaleNotice();
       showFreshness(settings.language);
+      followVersion();
     });
 
     let evaluationTimes = "";

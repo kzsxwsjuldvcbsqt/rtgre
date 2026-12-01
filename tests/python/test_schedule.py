@@ -1024,6 +1024,16 @@ class ScheduleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "share"):
             validate_site_config(self.config.site)
 
+    def test_site_publishes_its_generation_time_for_open_pages(self):
+        app = self.config.site["app"]
+        with tempfile.TemporaryDirectory() as directory:
+            render_site(self.config, {}, output_dir=directory)
+            version = json.loads((Path(directory) / app["version_file"]).read_text())
+            page = (Path(directory) / "classes" / self.classes[0].id / "index.html").read_text()
+        self.assertIn(f'data-generated="{version["generated"]}"', page)
+        self.assertIn(f'data-version="../../{app["version_file"]}"', page)
+        self.assertIsNotNone(datetime.fromisoformat(version["generated"]).tzinfo)
+
     def test_build_lock_excludes_a_second_publisher(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "dist"
