@@ -927,6 +927,50 @@ class ScheduleTests(unittest.TestCase):
         self.assertEqual(event.teachers, ("Camille D.",))
         self.assertEqual(event.staff_markers, ("Les Titulaires",))
 
+    def test_supervision_code_shows_under_its_readable_name(self):
+        start = datetime(2026, 9, 8, 8, tzinfo=self.config.timezone)
+        self.config.site["teachers"]["display_overrides"] = {"DS-Scol": "Scolarité"}
+        (event,) = parse_calendar(
+            calendar_bytes(
+                [
+                    {
+                        "uid": "exam",
+                        "summary": "R501-DS",
+                        "dtstart": start,
+                        "dtend": start + timedelta(hours=2),
+                        "description": "DS-Scol",
+                    }
+                ]
+            ),
+            self.classes[0],
+            self.config,
+        )
+        self.assertEqual(event.staff_markers, ("Scolarité",))
+        self.assertIn("scolarite", event.flags)
+
+    def test_evaluation_page_has_a_readable_title_and_no_single_line_order(self):
+        first, second = self.classes[:2]
+        events = {
+            first.id: sample_events(self.config, first)[:1],
+            second.id: sample_events(self.config, second),
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            render_site(self.config, events, output_dir=directory)
+            root = Path(directory) / "classes"
+            shared = (
+                root / first.id / "evaluations" / f"{events[first.id][0].occurrence_id}.html"
+            ).read_text()
+            split = (
+                root / second.id / "evaluations" / f"{events[second.id][1].occurrence_id}.html"
+            ).read_text()
+        title = f"{events[first.id][0].category_label} R501"
+        self.assertIn(f"<h1>{title}</h1>", shared)
+        self.assertIn(f"<title>{title} - {first.label}", shared)
+        heading = self.config.labels["evaluation_page"]["order_heading"]
+        self.assertNotIn(heading, shared)
+        self.assertNotIn("order-slot", shared)
+        self.assertIn(heading, split)
+
     def test_two_spellings_of_a_teacher_show_as_one(self):
         start = datetime(2026, 9, 8, 8, tzinfo=self.config.timezone)
         self.config.site["teachers"]["display_overrides"] = {"Jerome M.": "Jérôme M."}

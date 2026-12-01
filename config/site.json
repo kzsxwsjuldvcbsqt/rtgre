@@ -125,7 +125,7 @@
     "display_mode": "given_name_initial",
     "unknown_marker": "prof manquant",
     "name_overrides": {},
-    "display_overrides": { "Jerome M.": "Jérôme M." }
+    "display_overrides": { "Jerome M.": "Jérôme M.", "DS-Scol": "Scolarité" }
   },
   "matching": {
     "alternate_date_window_days": 7

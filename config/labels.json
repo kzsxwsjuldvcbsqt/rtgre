@@ -161,6 +161,7 @@
     "empty_state": "Aucune évaluation ne correspond aux filtres."
   },
   "evaluation_page": {
+    "title": "{category} {code}",
     "back_link": "Retour aux évaluations de la classe",
     "order_heading": "Ordre de passage",
     "order_own_class": "ta classe",

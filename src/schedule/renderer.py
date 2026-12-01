@@ -147,9 +147,18 @@ def render_site(
         module_kinds.setdefault(code, module["kind"])
     env.filters["canonical_code"] = lambda code: module_codes.get(code, code)
 
+    def evaluation_title(evaluation):
+        if not evaluation.module_code:
+            return evaluation.summary
+        return app_config.labels["evaluation_page"]["title"].format(
+            category=evaluation.category_label,
+            code=module_codes.get(evaluation.module_code, evaluation.module_code),
+        )
+
     env.globals.update(
         short_date=partial(short_date, app_config.labels),
         long_date=partial(long_date, app_config.labels),
+        evaluation_title=evaluation_title,
     )
     kinds = app_config.curriculum.get("kinds", [])
     kind_labels = {kind["id"]: kind["label"] for kind in kinds}
