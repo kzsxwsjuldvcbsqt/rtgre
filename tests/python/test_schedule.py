@@ -659,6 +659,12 @@ class ScheduleTests(unittest.TestCase):
                 {event.category_label for event in evaluations},
             )
             self.assertTrue(str(entry["UID"]).endswith("@" + feeds["uid_domain"]))
+            (alarm,) = entry.walk("VALARM")
+            self.assertEqual(
+                alarm["TRIGGER"].dt, -timedelta(hours=feeds["evaluation_reminder_hours"])
+            )
+            self.assertEqual(str(alarm["DESCRIPTION"]), str(entry["SUMMARY"]))
+        self.assertEqual(full.walk("VALARM"), [])
 
     def test_every_configured_accent_has_its_colours(self):
         stylesheet = Path("static/css/accents.css").read_text()
@@ -927,6 +933,50 @@ class ScheduleTests(unittest.TestCase):
         self.assertEqual(event.teachers, ("Camille D.",))
         self.assertEqual(event.staff_markers, ("Les Titulaires",))
 
+    def test_supervision_code_shows_under_its_readable_name(self):
+        start = datetime(2026, 9, 8, 8, tzinfo=self.config.timezone)
+        self.config.site["teachers"]["display_overrides"] = {"DS-Scol": "Scolarité"}
+        (event,) = parse_calendar(
+            calendar_bytes(
+                [
+                    {
+                        "uid": "exam",
+                        "summary": "R501-DS",
+                        "dtstart": start,
+                        "dtend": start + timedelta(hours=2),
+                        "description": "DS-Scol",
+                    }
+                ]
+            ),
+            self.classes[0],
+            self.config,
+        )
+        self.assertEqual(event.staff_markers, ("Scolarité",))
+        self.assertIn("scolarite", event.flags)
+
+    def test_evaluation_page_has_a_readable_title_and_no_single_line_order(self):
+        first, second = self.classes[:2]
+        events = {
+            first.id: sample_events(self.config, first)[:1],
+            second.id: sample_events(self.config, second),
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            render_site(self.config, events, output_dir=directory)
+            root = Path(directory) / "classes"
+            shared = (
+                root / first.id / "evaluations" / f"{events[first.id][0].occurrence_id}.html"
+            ).read_text()
+            split = (
+                root / second.id / "evaluations" / f"{events[second.id][1].occurrence_id}.html"
+            ).read_text()
+        title = f"{events[first.id][0].category_label} R501"
+        self.assertIn(f"<h1>{title}</h1>", shared)
+        self.assertIn(f"<title>{title} - {first.label}", shared)
+        heading = self.config.labels["evaluation_page"]["order_heading"]
+        self.assertNotIn(heading, shared)
+        self.assertNotIn("order-slot", shared)
+        self.assertIn(heading, split)
+
     def test_two_spellings_of_a_teacher_show_as_one(self):
         start = datetime(2026, 9, 8, 8, tzinfo=self.config.timezone)
         self.config.site["teachers"]["display_overrides"] = {"Jerome M.": "Jérôme M."}
@@ -946,6 +996,59 @@ class ScheduleTests(unittest.TestCase):
             self.config,
         )
         self.assertEqual(event.teachers, ("Jérôme M.",))
+
+    def test_pages_describe_themselves_to_link_previews(self):
+        cls = self.classes[0]
+        share = self.config.site["share"]
+        domain = self.config.site["custom_domain"]
+        with tempfile.TemporaryDirectory() as directory:
+            render_site(
+                self.config, {cls.id: sample_events(self.config, cls)}, output_dir=directory
+            )
+            page = (Path(directory) / "classes" / cls.id / "index.html").read_text()
+            self.config.site["custom_domain"] = ""
+            render_site(self.config, {}, output_dir=directory)
+            unhosted = (Path(directory) / "index.html").read_text()
+        description = escape(
+            self.config.labels["site_description"].format(program=self.config.site["program"])
+        )
+        self.assertIn(f'<meta name="description" content="{description}">', page)
+        self.assertIn(f'<p class="picker-intro">{description}</p>', unhosted)
+        self.assertIn(f'<meta property="og:description" content="{description}">', page)
+        self.assertRegex(page, r'<meta property="og:title" content="[^"]+ - ' + cls.label)
+        self.assertIn(
+            f'<meta property="og:image" content="https://{domain}/static/{share["image"]}">', page
+        )
+        self.assertTrue((Path("static") / share["image"]).is_file())
+        self.assertNotIn("og:image", unhosted)
+        self.config.site["share"]["image_width"] = 0
+        with self.assertRaisesRegex(ValueError, "share"):
+            validate_site_config(self.config.site)
+
+    def test_settings_explain_how_to_install_the_site(self):
+        cls = self.classes[0]
+        settings_file = next(s.file for s in self.config.sections if s.id == "settings")
+        with tempfile.TemporaryDirectory() as directory:
+            render_site(self.config, {}, output_dir=directory)
+            root = Path(directory)
+            pages = [(root / settings_file).read_text()]
+            pages.append((root / "classes" / cls.id / settings_file).read_text())
+            calendar = (root / "classes" / cls.id / "index.html").read_text()
+        for page in pages:
+            self.assertIn("static/js/install.js", page)
+            self.assertIn("data-install-button hidden", page)
+            self.assertIn(str(escape(self.config.labels["install"]["help"])), page)
+        self.assertNotIn("install.js", calendar)
+
+    def test_site_publishes_its_generation_time_for_open_pages(self):
+        app = self.config.site["app"]
+        with tempfile.TemporaryDirectory() as directory:
+            render_site(self.config, {}, output_dir=directory)
+            version = json.loads((Path(directory) / app["version_file"]).read_text())
+            page = (Path(directory) / "classes" / self.classes[0].id / "index.html").read_text()
+        self.assertIn(f'data-generated="{version["generated"]}"', page)
+        self.assertIn(f'data-version="../../{app["version_file"]}"', page)
+        self.assertIsNotNone(datetime.fromisoformat(version["generated"]).tzinfo)
 
     def test_build_lock_excludes_a_second_publisher(self):
         with tempfile.TemporaryDirectory() as directory:

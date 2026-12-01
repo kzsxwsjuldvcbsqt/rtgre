@@ -189,6 +189,22 @@
     return total / 60000;
   }
 
+  function dayIsOver(events, dayIso, clock) {
+    const ends = events
+      .filter(function (event) {
+        return event.start.substring(0, 10) === dayIso;
+      })
+      .map(function (event) {
+        return event.end.substring(11, 16);
+      });
+    return (
+      ends.length > 0 &&
+      ends.every(function (end) {
+        return end <= clock;
+      })
+    );
+  }
+
   function loadLevel(minutes, stepHours) {
     if (minutes <= 0) return 0;
     return (
@@ -212,6 +228,7 @@
 
   const api = {
     applyBreaks,
+    dayIsOver,
     inSiteTimezone,
     loadLevel,
     normalizeEnvelope,

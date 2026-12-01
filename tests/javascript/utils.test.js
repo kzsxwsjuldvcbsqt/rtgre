@@ -121,3 +121,173 @@ test("a pressed control must be usable", () => {
   assert.equal(utils.press(null), false);
   assert.equal(clicks, 1);
 });
+
+test("data freshness is worded in minutes, then in hours", () => {
+  const built = "2026-11-18T08:00:00+01:00";
+  const at = (time) => Date.parse("2026-11-18T" + time + "+01:00");
+  assert.equal(utils.age(built, at("08:00:59")), null);
+  assert.deepEqual(
+    { ...utils.age(built, at("08:04:10")) },
+    {
+      value: 4,
+      unit: "minute",
+    },
+  );
+  assert.deepEqual(
+    { ...utils.age(built, at("08:59:59")) },
+    {
+      value: 59,
+      unit: "minute",
+    },
+  );
+  assert.deepEqual(
+    { ...utils.age(built, at("10:30:00")) },
+    {
+      value: 2,
+      unit: "hour",
+    },
+  );
+});
+
+function runningPage(start) {
+  const page = {
+    handlers: {},
+    timers: [],
+    now: start,
+    line: null,
+    published: null,
+    requests: [],
+    reloads: 0,
+    focused: null,
+    opened: null,
+    session: new Map(),
+  };
+  const line = { dataset: {}, textContent: "" };
+  line.dataset.fresh = new Date(start).toISOString();
+  line.dataset.label = "Données à jour {delay}";
+  line.dataset.labelNow = "Données à jour à l'instant";
+  page.line = line;
+  const sandbox = {
+    URLSearchParams,
+    Intl,
+    Event: class {},
+    Date: class extends Date {
+      static now() {
+        return page.now;
+      }
+    },
+    setTimeout: (callback, delay) => page.timers.push({ callback, delay }),
+    clearTimeout() {},
+    addEventListener: (type, handler) => (page.handlers[type] = handler),
+    location: { reload: () => page.reloads++ },
+    sessionStorage: {
+      getItem: (key) => (page.session.has(key) ? page.session.get(key) : null),
+      setItem: (key, value) => page.session.set(key, value),
+    },
+    fetch: (address, options) => {
+      page.requests.push([address, options.cache]);
+      return Promise.resolve({
+        ok: page.published !== null,
+        json: () => ({ generated: page.published }),
+      });
+    },
+    document: {
+      readyState: "complete",
+      hidden: false,
+      get activeElement() {
+        return page.focused;
+      },
+      currentScript: {
+        dataset: {
+          language: "fr",
+          timezone: "Europe/Paris",
+          generated: new Date(start).toISOString(),
+          version: "../../version.json",
+          versionCheckMinutes: "5",
+        },
+      },
+      body: { classList: { add() {} } },
+      addEventListener: (type, handler) => (page.handlers[type] = handler),
+      dispatchEvent() {},
+      querySelector: (selector) =>
+        selector === "[data-fresh]"
+          ? line
+          : selector.startsWith(".is-overlay-open")
+            ? page.opened
+            : null,
+      querySelectorAll: () => [],
+    },
+  };
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync("static/js/utils.js", "utf8"), sandbox);
+  page.document = sandbox.document;
+  page.utils = sandbox.AppUtils;
+  return page;
+}
+
+test("displayed times follow the clock without any action", () => {
+  const page = runningPage(Date.parse("2026-11-18T08:00:20+01:00"));
+  const ticks = [];
+  const shown = () => page.line.textContent.replace(/\s/g, " ");
+  page.utils.onClock((resumed) => ticks.push(resumed));
+  assert.equal(page.line.textContent, "Données à jour à l'instant");
+  assert.equal(page.timers.at(-1).delay, 40000);
+
+  page.now += 40000 + 3 * 60000;
+  page.timers.at(-1).callback();
+  assert.equal(shown(), "Données à jour il y a 3 min");
+  assert.deepEqual(ticks, [false]);
+  assert.equal(page.timers.at(-1).delay, 60000);
+
+  const scheduled = page.timers.length;
+  page.document.hidden = true;
+  page.handlers.visibilitychange();
+  assert.equal(page.timers.length, scheduled);
+  page.now += 2 * 3600000;
+  page.document.hidden = false;
+  page.handlers.visibilitychange();
+  assert.equal(shown(), "Données à jour il y a 2 h");
+  assert.deepEqual(ticks, [false, true]);
+  assert.equal(page.timers.length, scheduled + 1);
+});
+
+test("an open page reloads once for a newer generation, never mid-action", async () => {
+  const start = Date.parse("2026-11-18T08:00:00+01:00");
+  const page = runningPage(start);
+  const settle = () => new Promise((resolve) => setImmediate(resolve));
+  const tick = async (minutes) => {
+    page.now += minutes * 60000;
+    page.timers.at(-1).callback();
+    await settle();
+  };
+  const newer = new Date(start + 3600000).toISOString();
+
+  await tick(4);
+  assert.equal(page.requests.length, 0);
+  await tick(1);
+  assert.deepEqual(page.requests, [["../../version.json", "no-store"]]);
+  assert.equal(page.reloads, 0);
+
+  page.published = new Date(start).toISOString();
+  await tick(5);
+  assert.equal(page.reloads, 0);
+
+  page.published = newer;
+  page.focused = { matches: () => true };
+  await tick(5);
+  page.focused = { matches: () => false };
+  page.opened = {};
+  await tick(5);
+  assert.equal(page.requests.length, 2);
+  assert.equal(page.reloads, 0);
+
+  page.opened = null;
+  await tick(1);
+  assert.equal(page.reloads, 1);
+  await tick(5);
+  assert.equal(page.reloads, 1);
+
+  assert.equal(page.utils.supersedes(newer, newer, null), false);
+  assert.equal(page.utils.supersedes("unreadable", newer, null), false);
+});

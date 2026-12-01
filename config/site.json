@@ -12,6 +12,7 @@
   "custom_domain": "rtgre.fr",
   "github_url": "https://github.com/kzsxwsjuldvcbsqt/rtgre",
   "feedback_url": "https://github.com/kzsxwsjuldvcbsqt/rtgre/issues/new",
+  "share": { "image": "partage.png", "image_width": 1200, "image_height": 630 },
   "robots_txt": "User-agent: *\nDisallow:\n",
   "content_security_policy": {
     "default-src": ["'none'"],
@@ -125,7 +126,7 @@
     "display_mode": "given_name_initial",
     "unknown_marker": "prof manquant",
     "name_overrides": {},
-    "display_overrides": { "Jerome M.": "Jérôme M." }
+    "display_overrides": { "Jerome M.": "Jérôme M.", "DS-Scol": "Scolarité" }
   },
   "matching": {
     "alternate_date_window_days": 7
@@ -135,6 +136,9 @@
     "manifest_file": "manifest.json",
     "worker_file": "sw.js",
     "offline_file": "hors-ligne.html",
+    "version_file": "version.json",
+    "installed_media_query": "(display-mode: standalone)",
+    "version_check_minutes": 5,
     "cache_name": "rtgre-v1",
     "network_timeout_ms": 4000,
     "background_color": "#ffffff",
@@ -157,6 +161,7 @@
     "calendar_file": "calendrier.ics",
     "evaluations_file": "evaluations.ics",
     "refresh_minutes": 60,
+    "evaluation_reminder_hours": 24,
     "product_id": "-//BUT3 RT//Emploi du temps//FR",
     "uid_domain": "rtgre.fr",
     "google_url": "https://calendar.google.com/calendar/r?cid={url}"

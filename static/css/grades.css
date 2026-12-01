@@ -50,6 +50,20 @@
 .grades-summary-table tbody th {
   font-weight: var(--weight-semibold);
 }
+.grades-summary-table .has-gauge {
+  --gauge-color: var(--color-pass);
+  --gauge-track: calc(100% - 2 * var(--space-md));
+  background:
+    linear-gradient(var(--color-text-muted), var(--color-text-muted))
+      calc(var(--space-md) + var(--gauge-mark) * var(--gauge-track)) 100% /
+      var(--width-gauge-mark) var(--height-gauge-mark) no-repeat,
+    linear-gradient(var(--gauge-color), var(--gauge-color)) var(--space-md)
+      100% / calc(var(--gauge) * var(--gauge-track)) var(--height-gauge)
+      no-repeat;
+}
+.grades-summary-table .has-gauge.is-below {
+  --gauge-color: var(--color-fail);
+}
 .grades-panel [data-empty-mark]:empty::before {
   content: attr(data-empty-mark);
   color: var(--color-text-faint);

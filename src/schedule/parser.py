@@ -196,8 +196,9 @@ def parse_calendar(
                     break
 
             if is_non_name:
-                if cleaned_line not in staff_markers:
-                    staff_markers.append(cleaned_line)
+                marker = display_overrides.get(cleaned_line, cleaned_line)
+                if marker not in staff_markers:
+                    staff_markers.append(marker)
                 continue
 
             if re.match(parser_config["group_pattern"], cleaned_line):

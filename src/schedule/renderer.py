@@ -109,9 +109,21 @@ def render_site(
             themes.append({**theme, "stylesheet": files["stylesheet"]})
     scheduled_theme = active_theme(app_config.themes, today or now.date())
 
+    share_image = app_config.site["share"]["image"]
+    public_domain = (app_config.site.get("custom_domain") or "").strip()
+    share_image_url = (
+        f"https://{public_domain}/static/{share_image}"
+        if public_domain and (Path(static_dir) / share_image).is_file()
+        else ""
+    )
+
     section_files = {section.id: section.file for section in app_config.sections if section.file}
     env.globals.update(
         generated_iso=now.isoformat(timespec="seconds"),
+        site_description=app_config.labels["site_description"].format(
+            program=app_config.site["program"]
+        ),
+        share_image_url=share_image_url,
         themes=themes,
         theme_choices=app_config.themes["choices"],
         accents=app_config.themes["accents"],
@@ -147,9 +159,18 @@ def render_site(
         module_kinds.setdefault(code, module["kind"])
     env.filters["canonical_code"] = lambda code: module_codes.get(code, code)
 
+    def evaluation_title(evaluation):
+        if not evaluation.module_code:
+            return evaluation.summary
+        return app_config.labels["evaluation_page"]["title"].format(
+            category=evaluation.category_label,
+            code=module_codes.get(evaluation.module_code, evaluation.module_code),
+        )
+
     env.globals.update(
         short_date=partial(short_date, app_config.labels),
         long_date=partial(long_date, app_config.labels),
+        evaluation_title=evaluation_title,
     )
     kinds = app_config.curriculum.get("kinds", [])
     kind_labels = {kind["id"]: kind["label"] for kind in kinds}
@@ -237,6 +258,10 @@ def render_site(
             url_for=lambda target: get_404_url(target, base_path),
         )
         (out_path / message_file).write_text(message_html, encoding="utf-8")
+
+    (out_path / app["version_file"]).write_text(
+        json.dumps({"generated": now.isoformat(timespec="seconds")}), encoding="utf-8"
+    )
 
     static_root = Path(static_dir)
     (out_path / app["manifest_file"]).write_text(

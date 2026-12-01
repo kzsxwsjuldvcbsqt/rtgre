@@ -149,6 +149,9 @@
   --offset-day-card: 20rem;
   --width-event-card: 18rem;
   --width-summary-label: 6.5rem;
+  --height-gauge: 0.1875rem;
+  --height-gauge-mark: 0.5rem;
+  --width-gauge-mark: 0.125rem;
   --width-grades-panel: 20rem;
   --width-coef-column: 2.75rem;
   --width-hour-axis: 3.5rem;

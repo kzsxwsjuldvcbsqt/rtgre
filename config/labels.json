@@ -161,6 +161,7 @@
     "empty_state": "Aucune évaluation ne correspond aux filtres."
   },
   "evaluation_page": {
+    "title": "{category} {code}",
     "back_link": "Retour aux évaluations de la classe",
     "order_heading": "Ordre de passage",
     "order_own_class": "ta classe",
@@ -196,6 +197,13 @@
     "audience_help": "Sans cookie, avec un numéro tiré au hasard. Ton choix reste dans ce navigateur.",
     "audience_counted": "Me compter",
     "audience_refused": "Ne pas me compter"
+  },
+  "install": {
+    "title": "Application",
+    "name": "Installer {title}",
+    "help": "Le site s'ouvre alors depuis l'écran d'accueil et reste consultable sans réseau. Sur iPhone : bouton Partager, puis « Sur l'écran d'accueil ». Sur Android : menu du navigateur, puis « Ajouter à l'écran d'accueil ».",
+    "button": "Installer",
+    "installed": "Le site est installé sur cet appareil."
   },
   "notice": {
     "title": "À savoir",
@@ -256,6 +264,7 @@
     "teachers": "Enseignants",
     "groups": "Groupes"
   },
+  "site_description": "Emploi du temps, évaluations et notes du {program}, à jour toutes les heures.",
   "groups_all": "Toutes les classes",
   "list_separator": ", ",
   "unofficial_notice": "Site non officiel",
@@ -282,7 +291,7 @@
     "row_all": "Tous les cours",
     "row_all_help": "Tes cours s'affichent dans ton agenda et s'y mettent à jour tout seuls.",
     "row_evaluations": "Évaluations seulement",
-    "row_evaluations_help": "Seulement les DS, partiels, soutenances et oraux, pour avoir des rappels.",
+    "row_evaluations_help": "Seulement les DS, partiels, soutenances et oraux, avec un rappel {hours} h avant. Google Agenda ignore ce rappel.",
     "device": "Agenda de l'appareil",
     "google": "Google Agenda",
     "copy_link": "Copier le lien",

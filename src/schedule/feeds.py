@@ -1,6 +1,6 @@
 from datetime import UTC, datetime, timedelta
 
-from icalendar import Calendar, Event, vDuration
+from icalendar import Alarm, Calendar, Event, vDuration
 
 from .config import AppConfig
 from .models import ClassConfig
@@ -12,6 +12,7 @@ def build_feed(
     events: list[dict],
     name: str,
     stamp: datetime,
+    reminder: timedelta | None = None,
 ) -> bytes:
     settings = app_config.site["feeds"]
     labels = app_config.labels["feeds"]
@@ -48,6 +49,12 @@ def build_feed(
             item.add("location", separator.join(event["rooms"]))
         if details:
             item.add("description", "\n".join(details))
+        if reminder:
+            alarm = Alarm()
+            alarm.add("action", "DISPLAY")
+            alarm.add("description", title)
+            alarm.add("trigger", -reminder)
+            item.add_component(alarm)
         calendar.add_component(item)
     return calendar.to_ical()
 
@@ -63,13 +70,16 @@ def write_class_feeds(
     labels = app_config.labels["feeds"]
     names = {"program": app_config.site["program"], "class": class_config.label}
     feeds = (
-        (settings["calendar_file"], labels["calendar_name"], events),
+        (settings["calendar_file"], labels["calendar_name"], events, None),
         (
             settings["evaluations_file"],
             labels["evaluations_name"],
             [event for event in events if event["category"]],
+            timedelta(hours=settings["evaluation_reminder_hours"]),
         ),
     )
-    for filename, name, selection in feeds:
-        content = build_feed(app_config, class_config, selection, name.format(**names), stamp)
+    for filename, name, selection, reminder in feeds:
+        content = build_feed(
+            app_config, class_config, selection, name.format(**names), stamp, reminder
+        )
         (directory / filename).write_bytes(content)

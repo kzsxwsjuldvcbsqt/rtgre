@@ -7,6 +7,7 @@
 {% block head_scripts %}
 <script defer src="{{ url_for('static/js/appearance.js') }}"></script>
 <script defer src="{{ url_for('static/js/feeds.js') }}"></script>
+<script defer src="{{ url_for('static/js/install.js') }}"></script>
 {% endblock %}
 {% block content %}
 <div class="page-container">
@@ -54,12 +55,21 @@
 {{ feed_choices(site.feeds.calendar_file, labels, site) }}
 </li>
 <li class="box-row setting-row">
-<span class="box-row-main"><span class="setting-name">{{ labels.feeds.row_evaluations }}</span><span class="setting-help">{{ labels.feeds.row_evaluations_help }}</span></span>
+<span class="box-row-main"><span class="setting-name">{{ labels.feeds.row_evaluations }}</span><span class="setting-help">{{ labels.feeds.row_evaluations_help.format(hours=site.feeds.evaluation_reminder_hours) }}</span></span>
 {{ feed_choices(site.feeds.evaluations_file, labels, site) }}
 </li>
 </ul>
 </section>
 {% endif %}
+<section class="data-box" id="application">
+<header class="data-box-head"><h2>{{ labels.install.title }}</h2></header>
+<ul class="box-list">
+<li class="box-row setting-row" data-install data-installed-query="{{ site.app.installed_media_query }}">
+<span class="box-row-main"><span class="setting-name">{{ labels.install.name.format(title=site.title) }}</span><span class="setting-help" data-install-help data-installed="{{ labels.install.installed }}">{{ labels.install.help }}</span></span>
+<button type="button" class="btn" data-install-button hidden data-umami-event="Installation">{{ labels.install.button }}</button>
+</li>
+</ul>
+</section>
 {% if 'audience' in site %}
 <section class="data-box js-only" id="audience">
 <header class="data-box-head"><h2>{{ labels.settings.privacy_title }}</h2></header>

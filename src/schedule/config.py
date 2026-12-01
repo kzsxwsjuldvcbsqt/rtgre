@@ -74,6 +74,11 @@ def validate_site_config(site: dict):
         path = PurePosixPath(site[key])
         if path.is_absolute() or len(path.parts) != 1 or path.name in ("", ".", ".."):
             raise ValueError(f"Invalid configured directory: {key}")
+    share = site["share"]
+    if not valid_relative_file(share["image"]) or any(
+        type(share[key]) is not int or share[key] <= 0 for key in ("image_width", "image_height")
+    ):
+        raise ValueError("Invalid share configuration")
     policy = site.get("content_security_policy")
     if (
         not isinstance(policy, dict)
@@ -276,13 +281,8 @@ def validate_calendar_config(calendar: dict):
         or days != sorted(set(days))
     ):
         raise ValueError("Calendar days must be distinct ISO weekdays in ascending order")
-    if (
-        type(calendar["search_delay_ms"]) is not int
-        or calendar["search_delay_ms"] < 0
-        or type(calendar["time_marker_interval_ms"]) is not int
-        or calendar["time_marker_interval_ms"] <= 0
-    ):
-        raise ValueError("Invalid calendar timers")
+    if type(calendar["search_delay_ms"]) is not int or calendar["search_delay_ms"] < 0:
+        raise ValueError("Invalid calendar search delay")
     if any(
         type(calendar[key]) is not int or calendar[key] <= 0
         for key in ("swipe_distance_px", "swipe_slope")
@@ -427,8 +427,10 @@ def load_config(config_dir: str = "config") -> AppConfig:
     if (
         not all(valid_relative_file(feeds[key]) for key in ("calendar_file", "evaluations_file"))
         or feeds["calendar_file"] == feeds["evaluations_file"]
-        or type(feeds["refresh_minutes"]) is not int
-        or feeds["refresh_minutes"] <= 0
+        or any(
+            type(feeds[key]) is not int or feeds[key] <= 0
+            for key in ("refresh_minutes", "evaluation_reminder_hours")
+        )
         or not all(
             isinstance(feeds[key], str) and feeds[key] for key in ("product_id", "uid_domain")
         )
