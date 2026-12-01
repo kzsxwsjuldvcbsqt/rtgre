@@ -659,6 +659,12 @@ class ScheduleTests(unittest.TestCase):
                 {event.category_label for event in evaluations},
             )
             self.assertTrue(str(entry["UID"]).endswith("@" + feeds["uid_domain"]))
+            (alarm,) = entry.walk("VALARM")
+            self.assertEqual(
+                alarm["TRIGGER"].dt, -timedelta(hours=feeds["evaluation_reminder_hours"])
+            )
+            self.assertEqual(str(alarm["DESCRIPTION"]), str(entry["SUMMARY"]))
+        self.assertEqual(full.walk("VALARM"), [])
 
     def test_every_configured_accent_has_its_colours(self):
         stylesheet = Path("static/css/accents.css").read_text()

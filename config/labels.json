@@ -283,7 +283,7 @@
     "row_all": "Tous les cours",
     "row_all_help": "Tes cours s'affichent dans ton agenda et s'y mettent à jour tout seuls.",
     "row_evaluations": "Évaluations seulement",
-    "row_evaluations_help": "Seulement les DS, partiels, soutenances et oraux, pour avoir des rappels.",
+    "row_evaluations_help": "Seulement les DS, partiels, soutenances et oraux, avec un rappel {hours} h avant. Google Agenda ignore ce rappel.",
     "device": "Agenda de l'appareil",
     "google": "Google Agenda",
     "copy_link": "Copier le lien",

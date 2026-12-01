@@ -157,6 +157,7 @@
     "calendar_file": "calendrier.ics",
     "evaluations_file": "evaluations.ics",
     "refresh_minutes": 60,
+    "evaluation_reminder_hours": 24,
     "product_id": "-//BUT3 RT//Emploi du temps//FR",
     "uid_domain": "rtgre.fr",
     "google_url": "https://calendar.google.com/calendar/r?cid={url}"

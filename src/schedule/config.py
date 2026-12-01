@@ -427,8 +427,10 @@ def load_config(config_dir: str = "config") -> AppConfig:
     if (
         not all(valid_relative_file(feeds[key]) for key in ("calendar_file", "evaluations_file"))
         or feeds["calendar_file"] == feeds["evaluations_file"]
-        or type(feeds["refresh_minutes"]) is not int
-        or feeds["refresh_minutes"] <= 0
+        or any(
+            type(feeds[key]) is not int or feeds[key] <= 0
+            for key in ("refresh_minutes", "evaluation_reminder_hours")
+        )
         or not all(
             isinstance(feeds[key], str) and feeds[key] for key in ("product_id", "uid_domain")
         )

@@ -54,7 +54,7 @@
 {{ feed_choices(site.feeds.calendar_file, labels, site) }}
 </li>
 <li class="box-row setting-row">
-<span class="box-row-main"><span class="setting-name">{{ labels.feeds.row_evaluations }}</span><span class="setting-help">{{ labels.feeds.row_evaluations_help }}</span></span>
+<span class="box-row-main"><span class="setting-name">{{ labels.feeds.row_evaluations }}</span><span class="setting-help">{{ labels.feeds.row_evaluations_help.format(hours=site.feeds.evaluation_reminder_hours) }}</span></span>
 {{ feed_choices(site.feeds.evaluations_file, labels, site) }}
 </li>
 </ul>
