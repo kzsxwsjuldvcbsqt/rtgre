@@ -538,6 +538,39 @@
       "A day chosen by hand stays when the day changes",
     );
     openDay.remove();
+    const evening = await frame(
+      "classes/b3cya/index.html#view=day&now=2026-09-08T16:00",
+      390,
+    );
+    const edoc = evening.contentDocument,
+      ewin = evening.contentWindow;
+    const eveningShown = () =>
+      edoc
+        .getElementById("calendar-view-container")
+        .getAttribute("data-range-start");
+    const later = (now) => {
+      ewin.history.replaceState(null, "", "#view=day&now=" + now);
+      edoc.dispatchEvent(new ewin.Event("visibilitychange"));
+    };
+    assert(
+      eveningShown() === "2026-09-09" &&
+        !ewin.location.hash.includes("date=") &&
+        edoc
+          .querySelectorAll(".week-strip-day")[1]
+          .getAttribute("aria-current") === "date",
+      "Once the last course has ended, the timetable opens on the next day",
+    );
+    edoc.getElementById("cal-today-btn").click();
+    assert(
+      eveningShown() === "2026-09-08",
+      "Today still leads to the real day in the evening",
+    );
+    later("2026-09-09T19:00");
+    assert(
+      eveningShown() === "2026-09-09",
+      "After Today, the page moves on with the day, and a day without courses stays shown",
+    );
+    evening.remove();
     change(cw, cd.getElementById("cal-view-select"), "year");
     assert(
       cd.querySelectorAll(".calendar-event-item").length === 0 &&

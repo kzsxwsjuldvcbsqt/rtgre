@@ -136,3 +136,19 @@ test("a day's load counts occupied time once and maps to levels", () => {
   assert.equal(model.loadLevel(300, steps), 3);
   assert.equal(model.loadLevel(450, steps), 4);
 });
+
+test("a day is over once its last course has ended, never without a course", () => {
+  const day = [
+    event(),
+    event({
+      occurrence_id: "two",
+      start: "2026-09-08T13:30:00+02:00",
+      end: "2026-09-08T15:20:00+02:00",
+    }),
+  ];
+  assert.equal(model.dayIsOver(day, "2026-09-08", "10:00"), false);
+  assert.equal(model.dayIsOver(day, "2026-09-08", "15:19"), false);
+  assert.equal(model.dayIsOver(day, "2026-09-08", "15:20"), true);
+  assert.equal(model.dayIsOver(day, "2026-09-09", "23:00"), false);
+  assert.equal(model.dayIsOver([], "2026-09-08", "23:00"), false);
+});

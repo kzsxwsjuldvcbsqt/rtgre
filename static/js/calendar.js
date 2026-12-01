@@ -174,11 +174,31 @@
       );
     }
 
-    function openingDate() {
+    function clockText(date) {
+      return (
+        String(date.getHours()).padStart(2, "0") +
+        ":" +
+        String(date.getMinutes()).padStart(2, "0")
+      );
+    }
+
+    function todayDate() {
       return formatISODate(normalizeDate(getNowDate()));
     }
 
+    function openingDate() {
+      const now = getNowDate();
+      return CalendarModel.dayIsOver(
+        currentClassEvents,
+        formatISODate(now),
+        clockText(now),
+      )
+        ? formatISODate(normalizeDate(getNextWeekday(now)))
+        : todayDate();
+    }
+
     let followedDate = openingDate();
+    let followedToday = todayDate();
     let renderedDay = "";
 
     function resolveDefaultView() {
@@ -318,9 +338,7 @@
       const now = getNowDate();
       const todayIso = formatISODate(now);
 
-      const nowHours = String(now.getHours()).padStart(2, "0");
-      const nowMins = String(now.getMinutes()).padStart(2, "0");
-      const nowTimeStr = nowHours + ":" + nowMins;
+      const nowTimeStr = clockText(now);
 
       viewContainer
         .querySelectorAll(".day-section")
@@ -426,18 +444,24 @@
     }
 
     AppUtils.onClock(function (resumed) {
-      const today = formatISODate(getNowDate());
-      const opening = openingDate();
-      if (opening !== followedDate && (resumed || today !== renderedDay)) {
-        if (state.date === followedDate) state.date = opening;
-        followedDate = opening;
-        updateControlsFromState();
-        render();
-      } else if (today !== renderedDay) {
-        render();
-      } else {
+      const dayChanged = formatISODate(getNowDate()) !== renderedDay;
+      if (!resumed && !dayChanged) {
         updateTimeMarker();
+        return;
       }
+      const shown = state.date;
+      const opening = openingDate();
+      const today = todayDate();
+      if (shown === followedDate) state.date = opening;
+      else if (shown === followedToday && dayChanged) state.date = today;
+      followedDate = opening;
+      followedToday = today;
+      if (state.date === shown && !dayChanged) {
+        updateTimeMarker();
+        return;
+      }
+      updateControlsFromState();
+      render();
     });
 
     function loadState() {
@@ -466,6 +490,7 @@
       }
 
       followedDate = openingDate();
+      followedToday = todayDate();
       const chosenDate =
         hashObj.now && !hashObj.date ? null : merged.date || null;
       state.date =
