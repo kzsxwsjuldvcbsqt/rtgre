@@ -447,6 +447,10 @@
       pwin = phoneDay.contentWindow;
     const stripDays = () => [...pdoc.querySelectorAll(".week-strip-day")];
     const shownDay = () =>
+      pdoc
+        .getElementById("calendar-view-container")
+        .getAttribute("data-range-start");
+    const pinnedDay = () =>
       new URLSearchParams(pwin.location.hash.slice(1)).get("date");
     assert(
       stripDays().length === 5 &&
@@ -456,11 +460,16 @@
         shownDay() === "2026-09-08",
       "On a phone, the day view lists the days of the week and marks the shown day, today and evaluations",
     );
+    assert(
+      pinnedDay() === null,
+      "The address does not pin the day while it is the one the site opens on",
+    );
     stripDays()[3].click();
     assert(
       shownDay() === "2026-09-10" &&
+        pinnedDay() === "2026-09-10" &&
         stripDays()[3].getAttribute("aria-pressed") === "true",
-      "A day of the strip opens that day",
+      "A day of the strip opens that day and the address keeps it",
     );
     if ("Touch" in pwin) {
       const list = pdoc.getElementById("calendar-view-container");
@@ -489,6 +498,46 @@
       );
     }
     phoneDay.remove();
+    const openDay = await frame(
+      "classes/b3cya/index.html#view=day&now=2026-09-08T09:00",
+      390,
+    );
+    const odoc = openDay.contentDocument,
+      owin = openDay.contentWindow;
+    const comeBack = (now) => {
+      owin.history.replaceState(null, "", "#view=day&now=" + now);
+      odoc.dispatchEvent(new owin.Event("visibilitychange"));
+    };
+    const openShown = () =>
+      odoc
+        .getElementById("calendar-view-container")
+        .getAttribute("data-range-start");
+    const openMarker = () =>
+      odoc.querySelector("#current-time-marker .current-time-text").textContent;
+    assert(
+      openShown() === "2026-09-08" && openMarker() === "09:00",
+      "Without a chosen date the day view opens on today",
+    );
+    comeBack("2026-09-08T09:07");
+    assert(
+      openShown() === "2026-09-08" && openMarker() === "09:07",
+      "The time marker follows the clock without reloading",
+    );
+    comeBack("2026-09-09T07:30");
+    assert(
+      openShown() === "2026-09-09" &&
+        odoc
+          .querySelectorAll(".week-strip-day")[2]
+          .getAttribute("aria-current") === "date",
+      "A page left open moves to the new day",
+    );
+    odoc.querySelectorAll(".week-strip-day")[0].click();
+    comeBack("2026-09-10T07:30");
+    assert(
+      openShown() === "2026-09-07",
+      "A day chosen by hand stays when the day changes",
+    );
+    openDay.remove();
     change(cw, cd.getElementById("cal-view-select"), "year");
     assert(
       cd.querySelectorAll(".calendar-event-item").length === 0 &&

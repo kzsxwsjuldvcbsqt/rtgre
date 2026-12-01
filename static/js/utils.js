@@ -69,25 +69,47 @@
   }
 
   const MINUTES_PER_HOUR = 60;
+  const MS_PER_MINUTE = MS_PER_HOUR / MINUTES_PER_HOUR;
+
+  function age(instantIso, now) {
+    const minutes = Math.floor((now - Date.parse(instantIso)) / MS_PER_MINUTE);
+    if (minutes < 1) return null;
+    return minutes < MINUTES_PER_HOUR
+      ? { value: minutes, unit: "minute" }
+      : { value: Math.floor(minutes / MINUTES_PER_HOUR), unit: "hour" };
+  }
+
+  function untilNextMinute(now) {
+    return MS_PER_MINUTE - (now % MS_PER_MINUTE);
+  }
+
+  const clockListeners = [];
+  let clockTimer;
+
+  function onClock(listener) {
+    clockListeners.push(listener);
+  }
+
+  function runClock(resumed) {
+    clearTimeout(clockTimer);
+    clockListeners.forEach(function (listener) {
+      listener(resumed === true);
+    });
+    if (!document.hidden)
+      clockTimer = setTimeout(runClock, untilNextMinute(Date.now()));
+  }
 
   function showFreshness(language) {
     const line = document.querySelector("[data-fresh]");
     if (!line) return;
-    const minutes = Math.floor(
-      ((Date.now() - Date.parse(line.dataset.fresh)) / MS_PER_HOUR) *
-        MINUTES_PER_HOUR,
-    );
-    if (minutes < 1) {
-      line.textContent = line.dataset.labelNow;
-      return;
-    }
-    const inHours = minutes >= MINUTES_PER_HOUR;
-    line.textContent = formatText(line.dataset.label, {
-      delay: new Intl.RelativeTimeFormat(language, { style: "short" }).format(
-        -(inHours ? Math.floor(minutes / MINUTES_PER_HOUR) : minutes),
-        inHours ? "hour" : "minute",
-      ),
-    });
+    const elapsed = age(line.dataset.fresh, Date.now());
+    line.textContent = elapsed
+      ? formatText(line.dataset.label, {
+          delay: new Intl.RelativeTimeFormat(language, {
+            style: "short",
+          }).format(-elapsed.value, elapsed.unit),
+        })
+      : line.dataset.labelNow;
   }
 
   function showStaleNotice() {
@@ -242,6 +264,9 @@
     onDOMReady: onDOMReady,
     normalizeSearch: normalizeSearch,
     hoursSince: hoursSince,
+    age: age,
+    untilNextMinute: untilNextMinute,
+    onClock: onClock,
     bindShortcuts: bindShortcuts,
     press: press,
     relativeDay: relativeDay,
@@ -262,14 +287,15 @@
         linkBox.left - menuBox.left - (menuBox.width - linkBox.width) / 2;
     }
 
-    showStaleNotice();
-    showFreshness(settings.language);
+    onClock(function () {
+      showStaleNotice();
+      showFreshness(settings.language);
+    });
 
-    let pastTimer;
-    function updatePastEvaluations() {
-      clearTimeout(pastTimer);
+    let evaluationTimes = "";
+    function updateEvaluationTimes() {
       const now = Date.now();
-      let nextEnd = Infinity;
+      let pastCount = 0;
       const todayIso = todayIn(settings.timezone);
       const limits = {
         daysMax: Number(settings.relativeDaysMax),
@@ -280,7 +306,7 @@
         if (!Number.isFinite(end)) return;
         const past = end <= now;
         row.dataset.past = String(past);
-        if (!past) nextEnd = Math.min(nextEnd, end);
+        if (past) pastCount += 1;
         const delay = row.querySelector("[data-relative-date]");
         if (!delay) return;
         const relative = relativeDay(
@@ -297,17 +323,21 @@
             relative.value <= Number(settings.soonDays),
         );
       });
+      const times = todayIso + " " + pastCount;
+      if (times === evaluationTimes) return;
+      evaluationTimes = times;
       document.dispatchEvent(new Event("evaluations-time-change"));
-      if (Number.isFinite(nextEnd))
-        pastTimer = setTimeout(
-          updatePastEvaluations,
-          Math.min(nextEnd - now + 1, 2147483647),
-        );
     }
+    onClock(updateEvaluationTimes);
+
     document.addEventListener("visibilitychange", function () {
-      if (!document.hidden) updatePastEvaluations();
+      if (document.hidden) clearTimeout(clockTimer);
+      else runClock(true);
     });
-    updatePastEvaluations();
+    global.addEventListener("pageshow", function (event) {
+      if (event.persisted) runClock(true);
+    });
+    runClock(false);
 
     const headingToggles = Array.prototype.slice.call(
       document.querySelectorAll(

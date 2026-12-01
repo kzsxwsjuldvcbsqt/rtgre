@@ -121,3 +121,93 @@ test("a pressed control must be usable", () => {
   assert.equal(utils.press(null), false);
   assert.equal(clicks, 1);
 });
+
+test("data freshness is worded in minutes, then in hours", () => {
+  const built = "2026-11-18T08:00:00+01:00";
+  const at = (time) => Date.parse("2026-11-18T" + time + "+01:00");
+  assert.equal(utils.age(built, at("08:00:59")), null);
+  assert.deepEqual(
+    { ...utils.age(built, at("08:04:10")) },
+    {
+      value: 4,
+      unit: "minute",
+    },
+  );
+  assert.deepEqual(
+    { ...utils.age(built, at("08:59:59")) },
+    {
+      value: 59,
+      unit: "minute",
+    },
+  );
+  assert.deepEqual(
+    { ...utils.age(built, at("10:30:00")) },
+    {
+      value: 2,
+      unit: "hour",
+    },
+  );
+});
+
+function runningPage(start) {
+  const page = { handlers: {}, timers: [], now: start, line: null };
+  const line = { dataset: {}, textContent: "" };
+  line.dataset.fresh = new Date(start).toISOString();
+  line.dataset.label = "Données à jour {delay}";
+  line.dataset.labelNow = "Données à jour à l'instant";
+  page.line = line;
+  const sandbox = {
+    URLSearchParams,
+    Intl,
+    Event: class {},
+    Date: class extends Date {
+      static now() {
+        return page.now;
+      }
+    },
+    setTimeout: (callback, delay) => page.timers.push({ callback, delay }),
+    clearTimeout() {},
+    addEventListener: (type, handler) => (page.handlers[type] = handler),
+    document: {
+      readyState: "complete",
+      hidden: false,
+      currentScript: { dataset: { language: "fr", timezone: "Europe/Paris" } },
+      body: { classList: { add() {} } },
+      addEventListener: (type, handler) => (page.handlers[type] = handler),
+      dispatchEvent() {},
+      querySelector: (selector) => (selector === "[data-fresh]" ? line : null),
+      querySelectorAll: () => [],
+    },
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync("static/js/utils.js", "utf8"), sandbox);
+  page.document = sandbox.document;
+  page.utils = sandbox.AppUtils;
+  return page;
+}
+
+test("displayed times follow the clock without any action", () => {
+  const page = runningPage(Date.parse("2026-11-18T08:00:20+01:00"));
+  const ticks = [];
+  const shown = () => page.line.textContent.replace(/\s/g, " ");
+  page.utils.onClock((resumed) => ticks.push(resumed));
+  assert.equal(page.line.textContent, "Données à jour à l'instant");
+  assert.equal(page.timers.at(-1).delay, 40000);
+
+  page.now += 40000 + 3 * 60000;
+  page.timers.at(-1).callback();
+  assert.equal(shown(), "Données à jour il y a 3 min");
+  assert.deepEqual(ticks, [false]);
+  assert.equal(page.timers.at(-1).delay, 60000);
+
+  const scheduled = page.timers.length;
+  page.document.hidden = true;
+  page.handlers.visibilitychange();
+  assert.equal(page.timers.length, scheduled);
+  page.now += 2 * 3600000;
+  page.document.hidden = false;
+  page.handlers.visibilitychange();
+  assert.equal(shown(), "Données à jour il y a 2 h");
+  assert.deepEqual(ticks, [false, true]);
+  assert.equal(page.timers.length, scheduled + 1);
+});

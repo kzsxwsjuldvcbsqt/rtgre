@@ -47,6 +47,8 @@ En vue semaine et en vue jour, la période affichée dans la barre est un bouton
 
 Il permet aussi de filtrer les évaluations et de masquer les cours sans enseignant. Le cours en cours et l'heure actuelle sont indiqués. Les réglages de consultation sont conservés temporairement dans la session du navigateur.
 
+Tout ce qui affiche une heure ou un délai suit une seule horloge, dans `static/js/utils.js` : le repère de l'heure, les cours passés ou en cours, « Données à jour il y a… », l'avertissement de données anciennes et les délais des évaluations. Elle bat à chaque minute ronde et au retour sur la page, et s'arrête tant que la page est masquée. L'emploi du temps suit le jour de la même façon : tant qu'aucune date n'a été choisie, l'adresse n'en retient pas, et une page laissée ouverte passe d'elle-même au jour suivant.
+
 ### Évaluations
 
 Le générateur repère certaines évaluations à partir de leur titre dans ADE. Les règles de reconnaissance sont définies dans `config/categories.json` et couvrent actuellement : DS surveillé, partiel machine, partiel, soutenance, oral noté, revue et une catégorie « surveillé par la scolarité ».

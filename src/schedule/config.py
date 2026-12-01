@@ -281,13 +281,8 @@ def validate_calendar_config(calendar: dict):
         or days != sorted(set(days))
     ):
         raise ValueError("Calendar days must be distinct ISO weekdays in ascending order")
-    if (
-        type(calendar["search_delay_ms"]) is not int
-        or calendar["search_delay_ms"] < 0
-        or type(calendar["time_marker_interval_ms"]) is not int
-        or calendar["time_marker_interval_ms"] <= 0
-    ):
-        raise ValueError("Invalid calendar timers")
+    if type(calendar["search_delay_ms"]) is not int or calendar["search_delay_ms"] < 0:
+        raise ValueError("Invalid calendar search delay")
     if any(
         type(calendar[key]) is not int or calendar[key] <= 0
         for key in ("swipe_distance_px", "swipe_slope")

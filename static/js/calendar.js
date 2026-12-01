@@ -123,7 +123,6 @@
     const viewContainer = document.getElementById("calendar-view-container");
 
     let searchTimeout = null;
-    let timeMarkerTimer = null;
     let spotlightPending = false;
     let lastWrittenHash = "";
 
@@ -175,7 +174,12 @@
       );
     }
 
-    const defaultDateStr = formatISODate(normalizeDate(getNowDate().date));
+    function openingDate() {
+      return formatISODate(normalizeDate(getNowDate()));
+    }
+
+    let followedDate = openingDate();
+    let renderedDay = "";
 
     function resolveDefaultView() {
       if (
@@ -189,7 +193,7 @@
     const state = {
       view: resolveDefaultView(),
       layout: calendarConfig.default_layout,
-      date: defaultDateStr,
+      date: followedDate,
       evals: false,
       withTeacher: false,
       search: "",
@@ -215,13 +219,6 @@
       return Math.ceil(((date - yearStart) / 86400000 + 1) / 7);
     }
 
-    function stopTimeMarkerTimer() {
-      if (timeMarkerTimer) {
-        clearInterval(timeMarkerTimer);
-        timeMarkerTimer = null;
-      }
-    }
-
     function inSiteTimezone(date) {
       return CalendarModel.inSiteTimezone(date, timezone);
     }
@@ -235,26 +232,12 @@
       ) {
         const d = new Date(hashObj.now);
         if (!isNaN(d.getTime())) {
-          return {
-            date: /(?:Z|[+-]\d{2}:?\d{2})$/i.test(hashObj.now)
-              ? inSiteTimezone(d)
-              : d,
-            isSimulated: true,
-          };
+          return /(?:Z|[+-]\d{2}:?\d{2})$/i.test(hashObj.now)
+            ? inSiteTimezone(d)
+            : d;
         }
       }
-      return { date: inSiteTimezone(new Date()), isSimulated: false };
-    }
-
-    function scheduleTimeMarker(isSimulated) {
-      if (isSimulated) {
-        stopTimeMarkerTimer();
-      } else if (!timeMarkerTimer) {
-        timeMarkerTimer = setInterval(
-          updateTimeMarker,
-          calendarConfig.time_marker_interval_ms,
-        );
-      }
+      return inSiteTimezone(new Date());
     }
 
     function buildTimeMarker(tagName, text) {
@@ -332,8 +315,7 @@
           el.style.removeProperty("--course-progress");
         });
 
-      const nowInfo = getNowDate();
-      const now = nowInfo.date;
+      const now = getNowDate();
       const todayIso = formatISODate(now);
 
       const nowHours = String(now.getHours()).padStart(2, "0");
@@ -356,11 +338,7 @@
         todaySection.classList.add("is-today");
       }
       if (!todaySection) {
-        if (placeOffViewMarker(now, todayIso, nowTimeStr)) {
-          scheduleTimeMarker(nowInfo.isSimulated);
-        } else {
-          stopTimeMarkerTimer();
-        }
+        placeOffViewMarker(now, todayIso, nowTimeStr);
         return;
       }
 
@@ -423,8 +401,6 @@
           dayHeading ? dayHeading.nextSibling : todaySection.firstChild,
         );
       }
-
-      scheduleTimeMarker(nowInfo.isSimulated);
     }
 
     function todayTarget() {
@@ -449,8 +425,17 @@
       );
     }
 
-    document.addEventListener("visibilitychange", function () {
-      if (!document.hidden) {
+    AppUtils.onClock(function (resumed) {
+      const today = formatISODate(getNowDate());
+      const opening = openingDate();
+      if (opening !== followedDate && (resumed || today !== renderedDay)) {
+        if (state.date === followedDate) state.date = opening;
+        followedDate = opening;
+        updateControlsFromState();
+        render();
+      } else if (today !== renderedDay) {
+        render();
+      } else {
         updateTimeMarker();
       }
     });
@@ -480,21 +465,13 @@
         state.layout = merged.layout;
       }
 
-      if (
-        hashObj.now &&
-        !hashObj.date &&
-        (CalendarModel.validInstant(hashObj.now) ||
-          CalendarModel.validSiteDateTime(hashObj.now))
-      ) {
-        const nowSim = new Date(hashObj.now);
-        if (!isNaN(nowSim.getTime())) {
-          state.date = formatISODate(normalizeDate(getNowDate().date));
-        }
-      } else if (merged.date && CalendarModel.parseCivilDate(merged.date)) {
-        state.date = formatISODate(normalizeDate(parseISODate(merged.date)));
-      } else {
-        state.date = defaultDateStr;
-      }
+      followedDate = openingDate();
+      const chosenDate =
+        hashObj.now && !hashObj.date ? null : merged.date || null;
+      state.date =
+        chosenDate && CalendarModel.parseCivilDate(chosenDate)
+          ? formatISODate(normalizeDate(parseISODate(chosenDate)))
+          : followedDate;
 
       if (merged.evals !== undefined)
         state.evals = merged.evals === "1" || merged.evals === true;
@@ -509,7 +486,7 @@
       const saveObj = {
         view: state.view,
         layout: state.layout,
-        date: state.date,
+        date: state.date === followedDate ? "" : state.date,
         evals: state.evals ? "1" : "0",
         teacher: state.withTeacher ? "1" : "0",
         search: state.search,
@@ -590,7 +567,7 @@
     }
 
     function render() {
-      stopTimeMarkerTimer();
+      renderedDay = formatISODate(getNowDate());
       saveState();
       if (resetBtn) {
         resetBtn.hidden = !state.evals && !state.withTeacher && !state.search;
@@ -606,7 +583,7 @@
       weekStrip.hidden = !shown;
       weekStrip.replaceChildren();
       if (!shown) return;
-      const todayIso = formatISODate(getNowDate().date);
+      const todayIso = formatISODate(getNowDate());
       const cursor = parseISODate(state.date);
       cursor.setDate(cursor.getDate() - ((cursor.getDay() + 6) % 7));
       for (let step = 0; step < dayNames.length; step++) {
@@ -689,7 +666,7 @@
       labels,
       externalIcon: scriptEl.getAttribute("data-icon-external"),
       todayIso: function () {
-        return formatISODate(getNowDate().date);
+        return formatISODate(getNowDate());
       },
       yearLoadHours: calendarConfig.year_load_hours,
       evaluationHref: scriptEl.getAttribute("data-evaluation-href"),
@@ -826,8 +803,7 @@
 
     if (todayBtn) {
       todayBtn.addEventListener("click", function () {
-        const nowObj = getNowDate();
-        const today = toWeekday(nowObj.date, 1);
+        const today = toWeekday(getNowDate(), 1);
         const todayIso = formatISODate(today);
         spotlightPending = true;
 
@@ -839,11 +815,8 @@
           return;
         }
 
-        if (today >= minDate && today <= maxDate) {
-          state.date = todayIso;
-        } else {
-          state.date = defaultDateStr;
-        }
+        state.date =
+          today >= minDate && today <= maxDate ? todayIso : openingDate();
         updateControlsFromState();
         render();
         if (window.matchMedia(calendarConfig.mobile_media_query).matches) {
