@@ -200,7 +200,12 @@ class ScheduleTests(unittest.TestCase):
         }
         self.assertTrue(detailed["b3dc3"])
         self.assertTrue(detailed["b3dcc"])
+        self.assertTrue(detailed["b3cy1"])
+        self.assertTrue(detailed["b3cy2"])
         self.assertFalse(detailed["b3cya"])
+        for class_id in self.config.site["grades"]["bulletin"]["classes"]:
+            with self.subTest(class_id=class_id):
+                self.assertTrue(detailed[class_id])
 
     def test_rejects_duplicate_modules(self):
         config = copy.deepcopy(self.config.curriculum)

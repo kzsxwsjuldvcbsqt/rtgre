@@ -267,3 +267,213 @@ test("bulletin grades are merged over existing ones and counted", () => {
     evaluations: { R503: { ds: 8, tp: 14 } },
   });
 });
+
+test("cybersecurity bulletins fill the detailed grades of their classes", () => {
+  const site = require("../../config/site.json");
+  const curriculum = require("../../config/curriculum.json");
+  const details = curriculum.evaluation_details.cy.fi;
+  const cyberInfo = {
+    Title:
+      "Bulletin BUT Réseaux et Télécommunications 2023 semestre 5 FI (Août 2026 - Fév 2027)",
+    Author: "ScoDoc 9",
+  };
+  const header = [
+    [288, "UE5."],
+    [322, "UE5."],
+    [356, "UE5."],
+    [386, "UE5.c"],
+    [420, "UE5.c"],
+    [474, "Coef."],
+    [510, "Note/20"],
+  ];
+  const cyberPages = [
+    [].concat(
+      row(765, [[223, "RELEVÉ DE NOTES"]]),
+      row(726, [
+        [34, "Formation: BUT Réseaux et Télécommunications 2023 semestre 5"],
+      ]),
+      row(683, [
+        [40, "Unités d'enseignement"],
+        [326, "Promotion"],
+        [473, "Coef."],
+        [519, "Note/20"],
+      ]),
+      row(645, [
+        [40, "UE5.cy.4 - Cyber 1 - Sécuriser"],
+        [530, "15.10"],
+      ]),
+      row(615, [
+        [40, "Rang: 3 / 9"],
+        [326, "04.00"],
+        [369, "11.00"],
+        [411, "18.00"],
+        [503, "ECTS: 0 / 7"],
+      ]),
+      row(597, [
+        [40, "R5.cy.09 ArchiSec - Architectures sécurisées"],
+        [479, "14.0"],
+        [530, "15.50"],
+      ]),
+      row(579, [
+        [40, "R5.cy.12 Normes - Normes, standards et analyse de risque"],
+        [132, "Provisoire"],
+        [479, "10.0"],
+        [549, "~"],
+      ]),
+      row(561, [
+        [40, "SAE5.cy.03 SecureSI - Assurer la sécurisation et la"],
+        [479, "28.0"],
+        [549, "~"],
+      ]),
+      row(551, [[40, "supervision avancées d'un système d'information"]]),
+      row(390, [[40, "Ressources"]].concat(header)),
+      row(378, [
+        [301, "1"],
+        [335, "2"],
+        [369, "3"],
+        [397, "y.4"],
+        [431, "y.5"],
+      ]),
+      row(354, [[40, "R5.cy.09 - ArchiSec - Architectures sécurisées"]]),
+      row(336, [
+        [40, "Avancement de TPs (802.1X, WatchGuard)"],
+        [396, "1.0"],
+        [430, "1.0"],
+        [478, "01.00"],
+        [530, "15.50"],
+      ]),
+      row(316, [[40, "R5.cy.10 - Audits - Audits de sécurité"]]),
+      row(298, [
+        [40, "Suivi de TPs (Audit Linux, Audit windows,"],
+        [396, "1.0"],
+        [430, "1.0"],
+        [478, "01.00"],
+        [530, "12.00"],
+      ]),
+      row(286, [[40, "Hardening windows)"]]),
+      row(270, [
+        [40, "R5.cy.12 - Normes - Normes, standards et analyse de risque"],
+        [132, "Provisoire"],
+      ]),
+      row(252, [
+        [40, "Exam R5.cy.12 Normes"],
+        [396, "1.0"],
+        [430, "1.0"],
+        [478, "02.00"],
+        [530, "09.75"],
+      ]),
+      row(234, [
+        [40, "Etude de cas"],
+        [396, "1.0"],
+        [430, "1.0"],
+        [478, "01.00"],
+        [549, "~"],
+      ]),
+      row(214, [
+        [40, "R5.14 - (Optionnel) Mathématiques pour les poursuites d'études"],
+      ]),
+      row(18, [
+        [57, "Édité par ScoDoc le 19/10/2026 à 09h09"],
+        [539, "Page 1"],
+      ]),
+    ),
+    [].concat(
+      row(
+        811,
+        [[40, "Situations d'apprentissage et d'évaluation"]].concat(header),
+      ),
+      row(130, [[40, "SAE5.Portfolio - Portfolio"]]),
+      row(110, [
+        [
+          40,
+          "SAE5.cy.03 - SecureSI - Assurer la sécurisation et la supervision avancées d'un système",
+        ],
+      ]),
+      row(100, [[40, "d'information"]]),
+      row(82, [
+        [40, "Soutenance Initiale"],
+        [396, "1.0"],
+        [430, "1.0"],
+        [478, "01.00"],
+        [530, "16.00"],
+      ]),
+      row(18, [
+        [57, "Édité par ScoDoc le 19/10/2026 à 09h09"],
+        [539, "Page 2"],
+      ]),
+    ),
+    [].concat(
+      row(
+        811,
+        [[40, "Situations d'apprentissage et d'évaluation"]].concat(header),
+      ),
+      row(777, [
+        [40, "Rapport d'Audit"],
+        [396, "1.0"],
+        [430, "1.0"],
+        [478, "01.00"],
+        [530, "14.00"],
+      ]),
+      row(736, [[34, "Pas d'absences signalées."]]),
+    ),
+  ];
+  const cyberConfig = {
+    track: "cy",
+    status: "fi",
+    track_ids: ["cy", "dc"],
+    status_ids: ["fi", "fa"],
+    has_details: true,
+    semesters: [
+      {
+        id: "s5",
+        subjects: ["R5cy09", "R5cy10", "R5cy12", "SAE5cy03"].map((code) => ({
+          code: code,
+          evaluations: details[code],
+        })),
+      },
+    ],
+  };
+
+  assert.ok(site.grades.bulletin.classes.includes("b3cy1"));
+  assert.ok(site.grades.bulletin.classes.includes("b3cy2"));
+
+  const parsed = model.read(cyberPages, cyberInfo, site.grades.bulletin);
+  assert.deepEqual(parsed.modules, {
+    "R5.cy.09": 15.5,
+    "R5.cy.12": null,
+    "SAE5.cy.03": null,
+  });
+  assert.deepEqual(
+    parsed.evaluations.map((evaluation) => [
+      evaluation.module,
+      evaluation.label,
+    ]),
+    [
+      ["R5.cy.09", "Avancement de TPs (802.1X, WatchGuard)"],
+      [
+        "R5.cy.10",
+        "Suivi de TPs (Audit Linux, Audit windows, Hardening windows)",
+      ],
+      ["R5.cy.12", "Exam R5.cy.12 Normes"],
+      ["R5.cy.12", "Etude de cas"],
+      ["SAE5.cy.03", "Soutenance Initiale"],
+      ["SAE5.cy.03", "Rapport d'Audit"],
+    ],
+  );
+
+  const result = model.match(parsed, cyberConfig, site.grades.bulletin);
+  assert.deepEqual(result.tracks, ["cy"]);
+  assert.deepEqual(result.statuses, ["fi"]);
+  assert.equal(result.known, 3);
+  assert.deepEqual(result.grades, { R5cy09: 15.5 });
+  assert.deepEqual(result.evaluations, {
+    R5cy09: { "tp-8021x-watchguard": 15.5 },
+    R5cy10: { "tp-audits": 12 },
+    R5cy12: { "exam-normes": 9.75 },
+    SAE5cy03: { "soutenance-initiale": 16, "rapport-audit": 14 },
+  });
+  assert.equal(result.ignored, 0);
+
+  const devCloud = model.match(parsed, gradesConfig, site.grades.bulletin);
+  assert.deepEqual(devCloud.tracks, ["cy"]);
+});
