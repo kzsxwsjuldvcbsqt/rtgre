@@ -9,6 +9,8 @@
   --color-navbar-faint: rgba(255, 255, 255, 0.55);
   --color-navbar-divider: rgba(255, 255, 255, 0.16);
   --color-navbar-active: rgba(255, 255, 255, 0.1);
+  --color-frame: var(--color-navbar);
+  --color-frame-edge: var(--color-navbar-divider);
   --color-surface: #ffffff;
   --color-surface-hover: var(--color-canvas);
   --color-inset: #ffffff;
@@ -118,6 +120,8 @@
   --measure: 68ch;
   --height-box-row: 2.5rem;
   --topbar-height: 3.5rem;
+  --frame-gap: 0px;
+  --frame-cover: 100vmax;
   --width-drawer: min(20rem, calc(100vw - var(--touch-target)));
   --height-sheet: 85dvh;
   --width-app-sidebar: 15rem;
@@ -138,6 +142,7 @@
   --radius-control: 0.5rem;
   --radius-medium: 0.75rem;
   --radius-large: 1rem;
+  --radius-frame: var(--radius-medium);
   --radius-pill: 999px;
 
   --icon-size: 1rem;
@@ -231,6 +236,8 @@
   --z-raised: 1;
   --z-menu: 30;
   --z-header: 40;
+  --z-frame: 45;
+  --z-sidebar: 46;
   --z-backdrop: 50;
   --z-overlay: 60;
 }

@@ -149,17 +149,39 @@
 }
 
 @media (min-width: 75em) {
+  :root {
+    --frame-gap: var(--space-xs);
+  }
   html {
     overscroll-behavior-y: none;
+  }
+  body.app {
+    background: var(--color-frame);
   }
   .app-sidebar {
     position: fixed;
     inset-block: 0;
     inset-inline-start: 0;
+    z-index: var(--z-sidebar);
     width: var(--width-app-sidebar);
   }
   .app-main {
     grid-column: 2;
+    min-height: calc(100dvh - 2 * var(--frame-gap));
+    margin-block: var(--frame-gap);
+    margin-inline-end: var(--frame-gap);
+    background: var(--color-surface);
+  }
+  .app::after {
+    content: "";
+    position: fixed;
+    inset: var(--frame-gap);
+    inset-inline-start: var(--width-app-sidebar);
+    z-index: var(--z-frame);
+    border: var(--rule-width) solid var(--color-frame-edge);
+    border-radius: var(--radius-frame);
+    box-shadow: 0 0 0 var(--frame-cover) var(--color-frame);
+    pointer-events: none;
   }
   .calendar-view-day.is-grid {
     grid-template-columns:

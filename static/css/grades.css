@@ -173,7 +173,9 @@
   }
   .grades-panel {
     position: sticky;
-    inset-block-start: calc(var(--topbar-height) + var(--space-lg));
+    inset-block-start: calc(
+      var(--frame-gap) + var(--topbar-height) + var(--space-lg)
+    );
     grid-column: 2;
     grid-row: 1;
   }
