@@ -477,3 +477,88 @@ test("cybersecurity bulletins fill the detailed grades of their classes", () => 
   const devCloud = model.match(parsed, gradesConfig, site.grades.bulletin);
   assert.deepEqual(devCloud.tracks, ["cy"]);
 });
+
+test("cybersecurity apprentice bulletins fill module grades only", () => {
+  const site = require("../../config/site.json");
+  const curriculum = require("../../config/curriculum.json");
+  const apprenticeInfo = {
+    Title:
+      "Bulletin BUT Réseaux et Télécommunications 2023 semestre 5 FAP (Août 2026 - Fév 2027)",
+    Author: "ScoDoc 9",
+  };
+  const apprenticePages = [
+    [].concat(
+      row(765, [[223, "RELEVÉ DE NOTES"]]),
+      row(726, [
+        [34, "Formation: BUT Réseaux et Télécommunications 2023 semestre 5"],
+      ]),
+      row(683, [
+        [40, "Unités d'enseignement"],
+        [473, "Coef."],
+        [519, "Note/20"],
+      ]),
+      row(645, [
+        [40, "UE5.cy.4 - Cyber 1 - Sécuriser"],
+        [530, "14.20"],
+      ]),
+      row(597, [
+        [40, "R5.cy.09A ArchiSec - Architectures sécurisées"],
+        [479, "14.0"],
+        [530, "15.00"],
+      ]),
+      row(579, [
+        [40, "R5.cy.12A Normes - Normes, standards et analyse de risque"],
+        [479, "10.0"],
+        [549, "~"],
+      ]),
+      row(561, [
+        [40, "SAE5.EntrepriseA Alternance en entreprise (Parcours ALT)"],
+        [479, "10.0"],
+        [530, "16.00"],
+      ]),
+      row(390, [
+        [40, "Ressources"],
+        [474, "Coef."],
+        [510, "Note/20"],
+      ]),
+      row(370, [[40, "R5.cy.09A - ArchiSec - Architectures sécurisées"]]),
+      row(352, [
+        [40, "Avancement de TPs"],
+        [478, "01.00"],
+        [530, "15.00"],
+      ]),
+    ),
+  ];
+  const apprenticeConfig = {
+    track: "cy",
+    status: "fa",
+    track_ids: ["cy", "dc"],
+    status_ids: ["fi", "fa"],
+    has_details: false,
+    semesters: [
+      {
+        id: "s5",
+        subjects: ["R5cy09", "R5cy12", "SAE5Entreprise"].map((code) => ({
+          code: code,
+          evaluations: [],
+        })),
+      },
+    ],
+  };
+
+  assert.ok(site.grades.bulletin.classes.includes("b3cya"));
+  assert.ok(site.grades.bulletin.classes.includes("b3cyb"));
+  assert.equal(curriculum.evaluation_details.cy.fa, undefined);
+
+  const result = model.match(
+    model.read(apprenticePages, apprenticeInfo, site.grades.bulletin),
+    apprenticeConfig,
+    site.grades.bulletin,
+  );
+  assert.deepEqual(result.tracks, ["cy"]);
+  assert.deepEqual(result.statuses, ["fa"]);
+  assert.equal(result.known, 3);
+  assert.deepEqual(result.grades, { R5cy09: 15, SAE5Entreprise: 16 });
+  assert.deepEqual(result.evaluations, {});
+  assert.equal(result.ignored, 0);
+});
