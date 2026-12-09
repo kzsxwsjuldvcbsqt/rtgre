@@ -58,7 +58,7 @@
 }
 .app-topbar {
   position: sticky;
-  inset-block-start: 0;
+  inset-block-start: var(--frame-gap);
   z-index: var(--z-header);
   display: flex;
   align-items: center;
