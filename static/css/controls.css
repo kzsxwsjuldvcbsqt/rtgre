@@ -408,6 +408,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   font-family: var(--font-family);
   font-size: var(--text-xs);
   font-weight: var(--weight-normal);
+  line-height: var(--leading-none);
 }
 .cal-period-caret {
   color: var(--color-text-faint);
