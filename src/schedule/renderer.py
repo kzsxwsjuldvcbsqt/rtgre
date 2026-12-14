@@ -17,6 +17,7 @@ from .exporter import serialize_events
 from .feeds import write_class_feeds
 from .matcher import build_matching_matrix
 from .models import slugify
+from .restaurant import upcoming_menu
 from .viewmodels import (
     long_date,
     prepare_evaluation_order,
@@ -62,6 +63,7 @@ def render_site(
     templates_dir: str = "templates",
     static_dir: str = "static",
     today: date | None = None,
+    restaurant_menu: dict | None = None,
 ):
     out_path = Path(output_dir)
     out_path.mkdir(parents=True, exist_ok=True)
@@ -333,6 +335,18 @@ def render_site(
     calendar_tpl = env.get_template("calendar.html.j2")
     grades_tpl = env.get_template("grades.html.j2")
     resources_tpl = env.get_template("resources.html.j2")
+    restaurant_tpl = env.get_template("restaurant.html.j2")
+    restaurant_days = (
+        upcoming_menu(
+            restaurant_menu,
+            today or now.date(),
+            app_config.site["restaurant"]["max_days"],
+            app_config.labels["restaurant"],
+            app_config.labels["list_separator"],
+        )
+        if restaurant_menu is not None
+        else None
+    )
     eval_detail_tpl = env.get_template("evaluation.html.j2")
 
     categories_json = [
@@ -501,6 +515,21 @@ def render_site(
             )
             with open(class_dir / section_files["resources"], "w", encoding="utf-8") as f:
                 f.write(resources_html)
+
+            if any(section.id == "restaurant" for section in class_sections):
+                restaurant_page_path = f"classes/{cls.id}/{section_files['restaurant']}"
+                restaurant_html = restaurant_tpl.render(
+                    site=app_config.site,
+                    labels=app_config.labels,
+                    class_config=cls,
+                    sections=class_sections,
+                    menu_days=restaurant_days,
+                    favicons=active_favicons,
+                    generated_at=now_str,
+                    url_for=lambda target, p=restaurant_page_path: get_rel_path(p, target),
+                )
+                with open(class_dir / section_files["restaurant"], "w", encoding="utf-8") as f:
+                    f.write(restaurant_html)
 
             eval_dir = class_dir / "evaluations"
             eval_dir.mkdir(parents=True, exist_ok=True)

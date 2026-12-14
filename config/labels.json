@@ -26,6 +26,15 @@
     "chamilo_space": "Espace Chamilo",
     "no_semester": "Complémentaires"
   },
+  "restaurant": {
+    "title": "Menu de l'Épicéa",
+    "crous_page": "Site du Crous",
+    "today": "Aujourd'hui",
+    "meal_group": "{meal} · {group}",
+    "unavailable": "Le menu n'a pas pu être récupéré auprès du Crous. Il reste consultable sur son site.",
+    "empty": "Aucun menu n'est encore publié pour les prochains jours.",
+    "source": "Menus publiés par le Crous Grenoble Alpes, recopiés toutes les heures. Le restaurant peut changer un plat sans prévenir."
+  },
   "grades": {
     "title": "Suivi des notes et calcul des moyennes",
     "privacy_notice": "Tes notes restent dans ce navigateur : exporte-les pour les sauvegarder.",
@@ -225,6 +234,8 @@
     "teachers_text": "Ils sont désignés par leur prénom et l'initiale de leur nom.",
     "public_name": "Informations publiques",
     "public_text": "Les modules, les coefficients et l'emploi du temps sont diffusés par l'IUT.",
+    "restaurant_name": "Menu de l'Épicéa",
+    "restaurant_text": "Il vient du Crous Grenoble Alpes, qui le publie en données ouvertes, et il est recopié toutes les heures.",
     "privacy_title": "Ta vie privée",
     "grades_name": "Tes notes",
     "grades_text": "Elles restent dans ton navigateur et ne sont envoyées nulle part : il n'y a ni compte ni base de données. Si tu vides les données de ton navigateur, elles sont perdues : pense à les exporter.",

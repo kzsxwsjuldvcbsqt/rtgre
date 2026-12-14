@@ -79,6 +79,15 @@
     "course_base_url": "https://chamilo.univ-grenoble-alpes.fr/courses/",
     "course_prefix": "IUT1RT3"
   },
+  "restaurant": {
+    "feed_url": "http://webservices-v2.crous-mobile.fr/feed/grenoble/externe/menu.xml",
+    "restaurant_id": "r278",
+    "page_url": "https://www.crous-grenoble.fr/restaurant/ru-lepicea/",
+    "request_timeout_seconds": 15,
+    "retry_attempts": 2,
+    "retry_delay_seconds": 5,
+    "max_days": 10
+  },
   "grades": {
     "minimum": 0,
     "maximum": 20,
