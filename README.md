@@ -65,6 +65,10 @@ Chaque classe publie deux calendriers au format iCalendar : tous ses cours (`cal
 
 La page des modules est l'annuaire des espaces Chamilo : une liste par semestre, selon le parcours et le statut de la classe, et les modules complémentaires à part. Chaque ligne ouvre l'espace Chamilo du module. Le semestre en cours est ouvert, les autres groupes sont repliés. La navigation propose aussi des liens vers la messagerie étudiante, les GitLab IM2AG et GRICAD, et le compte OpenStack de l'IUT.
 
+### Menu de l'Épicéa
+
+La page « Épicéa » donne le menu du restaurant universitaire L'Épicéa, rue de la Papeterie, pour les prochains jours ouvrés. Le générateur le lit à chaque passage dans le flux du Crous Grenoble Alpes, publié en données ouvertes, et ne garde que le restaurant choisi. Les jours de fermeture qui se suivent avec le même message n'occupent qu'un encadré. Si le flux ne répond pas, la page le dit et renvoie vers le site du Crous : le reste du site est généré normalement. L'adresse du flux, l'identifiant du restaurant, le nombre de jours affichés et les délais se règlent dans la section `restaurant` de `config/site.json`.
+
 ### Calcul des notes
 
 Le site propose une saisie locale des notes. Les calculs s'appuient sur les coefficients décrits dans `config/curriculum.json` pour produire les moyennes par UE, par semestre, les synthèses annuelles et la moyenne annuelle globale. Dans la synthèse, chaque UE trace sa moyenne à ce jour sous sa ligne, face au repère de la moyenne à atteindre. Les valeurs saisies sont enregistrées dans le stockage local du navigateur et peuvent être exportées ou importées au format JSON.
@@ -138,6 +142,7 @@ Le pipeline se trouve dans `src/schedule/` :
 - `stylesheets.py` regroupe les feuilles de style du dossier `static/css/` en un seul fichier publié.
 - `exporter.py` produit les fichiers JSON utilisés par le calendrier côté navigateur.
 - `feeds.py` écrit les calendriers iCalendar auxquels on peut s'abonner.
+- `restaurant.py` lit le menu du restaurant universitaire dans le flux du Crous.
 - `sitecheck.py` vérifie les liens, les ressources, les fragments et les identifiants HTML du site généré.
 
 La publication est protégée par plusieurs garde-fous : un verrou contre deux générations simultanées, une génération dans un dossier temporaire, une validation avant publication, un remplacement atomique de l'ancienne version, une restauration de la version précédente en cas d'échec et le refus d'écraser certains dossiers non gérés. Ces mesures limitent les mauvaises surprises lors des publications, sans constituer une garantie absolue.
@@ -251,7 +256,7 @@ Le comportement et le contenu du site sont décrits dans `config/`.
 
 | Fichier | Rôle |
 | --- | --- |
-| `config/site.json` | identité du site (`title`, son nom, affiché dans la barre latérale et les onglets ; `program`, la formation, qui nomme les agendas et figure en pied de page), image d'aperçu des liens partagés (`share`), année, ADE, Chamilo, formats, enseignants et options générales |
+| `config/site.json` | identité du site (`title`, son nom, affiché dans la barre latérale et les onglets ; `program`, la formation, qui nomme les agendas et figure en pied de page), image d'aperçu des liens partagés (`share`), année, ADE, Chamilo, menu du restaurant (`restaurant`), formats, enseignants et options générales |
 | `config/classes.json` | formations, classes, parcours, statuts et identifiants de ressources ADE |
 | `config/categories.json` | règles de reconnaissance des évaluations et marqueurs |
 | `config/curriculum.json` | semestres, parcours, modules, UE et coefficients |

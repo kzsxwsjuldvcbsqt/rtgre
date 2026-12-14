@@ -39,6 +39,7 @@ from schedule.fetcher import CalendarUnavailable, fetch_calendar
 from schedule.matcher import build_matching_matrix
 from schedule.parser import normalize_room_name, parse_calendar
 from schedule.renderer import render_site
+from schedule.restaurant import fetch_menu, parse_menu, upcoming_menu
 from schedule.sitecheck import validate_site
 from schedule.stylesheets import bundle_stylesheet
 from schedule.viewmodels import (
@@ -46,6 +47,29 @@ from schedule.viewmodels import (
     prepare_module_groups,
     prepare_module_progress,
 )
+
+RESTAURANT_FEED = """<?xml version="1.0" encoding="UTF-8"?>
+<root>
+<resto id="r1"><menu date="2027-03-01"><![CDATA[<h2>midi</h2><h4>Plat du jour</h4>
+<ul class="liste-plats"><li>Plat d'un autre restaurant</li></ul>]]></menu></resto>
+<resto id="{restaurant_id}">
+<menu date="2027-02-26"><![CDATA[<h2>midi</h2><h4>Plat du jour</h4>
+<ul><li>Plat passé</li></ul>]]></menu>
+<menu date="2027-03-01"><![CDATA[<h2>midi</h2><h4>Plat végétarien</h4>
+<ul class="liste-plats"><li>gratin  de
+légumes</li></ul><h4>Plat du jour</h4>
+<ul class="liste-plats"><li>poulet rôti</li><li>frites &amp; salade</li></ul>]]></menu>
+<menu date="2027-03-02"><![CDATA[<h2>midi</h2><h4>Plat du jour</h4><ul><li>lasagnes</li></ul>
+<h2>soir</h2><h4>Plat du jour</h4><ul><li>soupe</li></ul>]]></menu>
+<menu date="2027-03-03"><![CDATA[<h2>midi</h2><h4>Structure fermée du 3 au 4 mars</h4>]]></menu>
+<menu date="2027-03-04"><![CDATA[<h2>midi</h2><h4>Structure fermée du 3 au 4 mars</h4>]]></menu>
+<menu date="2027-03-05"><![CDATA[<h2>midi</h2>]]></menu>
+<menu date="2027-03-08"><![CDATA[<h2>midi</h2><h4>Plat du jour</h4>
+<ul><li>raviolis</li></ul>]]></menu>
+<menu date="sans-date"><![CDATA[<h2>midi</h2><h4>Plat du jour</h4>
+<ul><li>orphelin</li></ul>]]></menu>
+</resto>
+</root>"""
 
 
 class ScheduleTests(unittest.TestCase):
@@ -1136,3 +1160,101 @@ class ScheduleTests(unittest.TestCase):
             (root / "other.html").write_text('<p id="wrong">Wrong</p>')
             with self.assertRaisesRegex(ValueError, "fragment"):
                 validate_site(root, "/project/")
+
+    def restaurant_menu(self):
+        restaurant = self.config.site["restaurant"]
+        feed = RESTAURANT_FEED.replace("{restaurant_id}", restaurant["restaurant_id"])
+        return parse_menu(feed.encode("utf-8"), restaurant["restaurant_id"])
+
+    def test_restaurant_menu_keeps_the_coming_days_of_its_restaurant(self):
+        labels = self.config.labels["restaurant"]
+        separator = self.config.labels["list_separator"]
+        days = upcoming_menu(self.restaurant_menu(), date(2027, 3, 1), 10, labels, separator)
+        self.assertEqual(
+            [day["date"] for day in days],
+            [date(2027, 3, 1), date(2027, 3, 2), date(2027, 3, 3), date(2027, 3, 8)],
+        )
+        self.assertEqual([day["today"] for day in days], [True, False, False, False])
+        self.assertEqual(
+            days[0]["rows"],
+            [
+                {"title": "Plat végétarien", "dishes": "Gratin de légumes"},
+                {"title": "Plat du jour", "dishes": "Poulet rôti, frites & salade"},
+            ],
+        )
+        self.assertEqual(
+            [row["title"] for row in days[1]["rows"]],
+            [
+                labels["meal_group"].format(meal="Midi", group="Plat du jour"),
+                labels["meal_group"].format(meal="Soir", group="Plat du jour"),
+            ],
+        )
+        self.assertEqual(
+            days[2],
+            {
+                "date": date(2027, 3, 3),
+                "today": False,
+                "rows": [],
+                "notes": ["Structure fermée du 3 au 4 mars"],
+            },
+        )
+        short = upcoming_menu(self.restaurant_menu(), date(2027, 3, 1), 1, labels, separator)
+        self.assertEqual([day["date"] for day in short], [date(2027, 3, 1)])
+
+    def test_restaurant_page_shows_the_menu_or_says_why_it_is_missing(self):
+        cls = self.classes[0]
+        files = {s.id: s.file for s in self.config.sections if s.file}
+        labels = self.config.labels["restaurant"]
+        pages = {}
+        for name, menu in (("menu", self.restaurant_menu()), ("empty", {}), ("down", None)):
+            with tempfile.TemporaryDirectory() as directory:
+                render_site(
+                    self.config,
+                    {},
+                    output_dir=directory,
+                    today=date(2027, 3, 1),
+                    restaurant_menu=menu,
+                )
+                class_dir = Path(directory) / "classes" / cls.id
+                pages[name] = (class_dir / files["restaurant"]).read_text()
+                calendar = (class_dir / files["calendar"]).read_text()
+        self.assertIn(f'classes/{cls.id}/{files["restaurant"]}"', calendar)
+        self.assertIn(str(escape("Poulet rôti, frites & salade")), pages["menu"])
+        self.assertIn(str(escape(labels["today"])), pages["menu"])
+        self.assertNotIn("Plat passé", pages["menu"])
+        self.assertNotIn("autre restaurant", pages["menu"])
+        self.assertIn(self.config.site["restaurant"]["page_url"], pages["menu"])
+        self.assertIn(str(escape(labels["empty"])), pages["empty"])
+        self.assertIn(str(escape(labels["unavailable"])), pages["down"])
+        for page in pages.values():
+            self.assertIn('aria-current="page"', page)
+            self.assertIn(str(escape(labels["source"])), page)
+
+    def test_restaurant_menu_failure_never_stops_the_build(self):
+        restaurant = self.config.site["restaurant"]
+        bomb = b'<?xml version="1.0"?><!DOCTYPE root [<!ENTITY a "aaaa">]><root>&a;</root>'
+        for failure in (requests.ConnectionError("down"), None):
+            with (
+                patch("schedule.restaurant.requests.Session") as session,
+                patch("schedule.restaurant.time.sleep"),
+                patch("sys.stderr"),
+            ):
+                client = session.return_value.__enter__.return_value
+                if failure:
+                    client.get.side_effect = failure
+                else:
+                    client.get.return_value.content = bomb
+                self.assertIsNone(fetch_menu(restaurant, "test"))
+                self.assertEqual(client.get.call_count, restaurant["retry_attempts"])
+
+    def test_restaurant_configuration_is_checked(self):
+        for key, value in (
+            ("restaurant_id", "278"),
+            ("page_url", "http://example.invalid"),
+            ("max_days", 0),
+            ("retry_attempts", 0),
+        ):
+            site = copy.deepcopy(self.config.site)
+            site["restaurant"][key] = value
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "restaurant"):
+                validate_site_config(site)

@@ -32,6 +32,13 @@
       "kind": "internal"
     },
     {
+      "id": "restaurant",
+      "icon": "fork-knife",
+      "label": "Épicéa",
+      "file": "epicea.html",
+      "kind": "internal"
+    },
+    {
       "id": "webmail",
       "label": "Messagerie",
       "kind": "external",

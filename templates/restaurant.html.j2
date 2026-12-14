@@ -1,0 +1,30 @@
+{% extends "base.html.j2" %}
+{% from "_nav.html.j2" import app_sidebar, app_topbar %}
+{% from "_icons.html.j2" import icon %}
+{% block title %}{{ labels.restaurant.title }} - {{ class_config.label }} - {{ site.title }}{% endblock %}
+{% block sidebar %}{{ app_sidebar(sections, 'restaurant', class_config, section_files.restaurant, url_for, labels, site) }}{% endblock %}
+{% block topbar %}{% call app_topbar([(class_config.label, url_for('classes/' ~ class_config.id ~ '/' ~ section_files.calendar))], labels.restaurant.title, labels, url_for, site, class_config.label) %}<a class="btn" href="{{ site.restaurant.page_url }}" target="_blank" rel="noopener noreferrer" data-umami-event="Lien externe" data-umami-event-cible="Crous">{{ labels.restaurant.crous_page }}{{ icon('link-external', site.icons, 'icon-sm') }}</a>{% endcall %}{% endblock %}
+{% block content %}
+<div class="page-container">
+{% if menu_days is none %}
+<p class="empty-state-message">{{ labels.restaurant.unavailable }}</p>
+{% elif not menu_days %}
+<p class="empty-state-message">{{ labels.restaurant.empty }}</p>
+{% else %}
+{% for day in menu_days %}
+<section class="data-box">
+<header class="data-box-head"><h2>{{ long_date(day.date) }}</h2>{% if day.today %}<span class="data-box-meta">{{ labels.restaurant.today }}</span>{% endif %}</header>
+<ul class="box-list">
+{% for note in day.notes %}
+<li class="box-row setting-row"><span class="box-row-main"><span class="setting-help">{{ note }}</span></span></li>
+{% endfor %}
+{% for row in day.rows %}
+<li class="box-row setting-row"><span class="box-row-main"><span class="setting-name">{{ row.title }}</span><span class="setting-help">{{ row.dishes }}</span></span></li>
+{% endfor %}
+</ul>
+</section>
+{% endfor %}
+{% endif %}
+<p class="source-notice">{{ labels.restaurant.source }}</p>
+</div>
+{% endblock %}

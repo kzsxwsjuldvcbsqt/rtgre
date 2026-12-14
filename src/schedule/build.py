@@ -13,6 +13,7 @@ from .fetcher import CalendarUnavailable, fetch_calendar
 from .matcher import build_matching_matrix, reconcile_shared_groups
 from .parser import parse_calendar
 from .renderer import render_site
+from .restaurant import fetch_menu
 from .sitecheck import validate_site
 from .stylesheets import bundle_stylesheet
 
@@ -71,14 +72,26 @@ def build_lock(target: Path):
         os.close(descriptor)
 
 
-def publish_site(app_config, events_by_class, matching_matrix, project_root: Path | None = None):
+def publish_site(
+    app_config,
+    events_by_class,
+    matching_matrix,
+    project_root: Path | None = None,
+    restaurant_menu=None,
+):
     root = (project_root or Path.cwd()).resolve()
     target = output_path(app_config.site["output_directory"], output_root(root))
     with build_lock(target):
-        _publish_site(app_config, events_by_class, matching_matrix, root)
+        _publish_site(app_config, events_by_class, matching_matrix, root, restaurant_menu)
 
 
-def _publish_site(app_config, events_by_class, matching_matrix, project_root: Path | None = None):
+def _publish_site(
+    app_config,
+    events_by_class,
+    matching_matrix,
+    project_root: Path | None = None,
+    restaurant_menu=None,
+):
     root = (project_root or Path.cwd()).resolve()
     target = output_path(app_config.site["output_directory"], output_root(root))
     static = source_path(app_config.site["static_directory"], root)
@@ -91,6 +104,7 @@ def _publish_site(app_config, events_by_class, matching_matrix, project_root: Pa
             matching_matrix=matching_matrix,
             output_dir=str(staging),
             static_dir=str(static),
+            restaurant_menu=restaurant_menu,
         )
         dist_static = staging / "static"
         dist_static.mkdir(parents=True, exist_ok=True)
@@ -141,7 +155,10 @@ def main():
         for class_id, events in events_by_class.items()
     }
     matching_matrix = build_matching_matrix(evaluations, all_classes, app_config)
-    publish_site(app_config, events_by_class, matching_matrix)
+    restaurant_menu = fetch_menu(
+        app_config.site["restaurant"], app_config.site["ade"]["user_agent"]
+    )
+    publish_site(app_config, events_by_class, matching_matrix, restaurant_menu=restaurant_menu)
 
 
 def run() -> int:

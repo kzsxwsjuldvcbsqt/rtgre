@@ -106,6 +106,19 @@ def validate_site_config(site: dict):
         or not 1 <= audience["visitor_lifetime_months"] <= 13
     ):
         raise ValueError("Invalid configuration: audience")
+    restaurant = site["restaurant"]
+    if (
+        not re.fullmatch(r"https?://[^\s]+", restaurant["feed_url"])
+        or not re.fullmatch(r"https://[^\s]+", restaurant["page_url"])
+        or not re.fullmatch(r"r\d+", restaurant["restaurant_id"])
+        or type(restaurant["retry_attempts"]) is not int
+        or restaurant["retry_attempts"] < 1
+        or restaurant["request_timeout_seconds"] <= 0
+        or restaurant["retry_delay_seconds"] < 0
+        or type(restaurant["max_days"]) is not int
+        or restaurant["max_days"] < 1
+    ):
+        raise ValueError("Invalid restaurant configuration")
 
 
 def valid_public_id(value: object) -> bool:
