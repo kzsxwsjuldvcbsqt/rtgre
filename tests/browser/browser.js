@@ -955,13 +955,15 @@
       pressed() === chosenTheme && themed(sd) === chosenTheme.dataset.value,
       "Choosing a theme applies it at once",
     );
+    const highlightOf = (page) =>
+      page.contentWindow
+        .getComputedStyle(page.contentDocument.documentElement)
+        .getPropertyValue("--color-highlight");
+    const chosenHighlight = highlightOf(settings);
     const elsewhere = await frame("classes/b3cya/a-savoir.html", 1440);
     assert(
       themed(elsewhere.contentDocument) === chosenTheme.dataset.value &&
-        elsewhere.contentWindow.getComputedStyle(
-          elsewhere.contentDocument.getElementById("app-sidebar"),
-          "::before",
-        ).content !== "none",
+        highlightOf(elsewhere) === chosenHighlight,
       "The chosen theme is applied on the other pages",
     );
     elsewhere.remove();
@@ -974,7 +976,8 @@
     assert(
       pressed() === classicChoice &&
         themed(sd) === "" &&
-        sidebarCover() === "none",
+        sidebarCover() === "none" &&
+        highlightOf(settings) !== chosenHighlight,
       "The classic choice removes every theme",
     );
     const accentRow = sd.querySelector(".accent-setting");

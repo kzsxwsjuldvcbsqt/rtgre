@@ -99,8 +99,11 @@ Le thème Classique a aussi sa couleur principale, au choix du visiteur : jaune,
 | --- | --- |
 | `vice` | coucher de soleil rose et violet sur la barre latérale, accent rose à la place du jaune |
 | `hiver` | l'heure bleue sur des crêtes enneigées : barre latérale bleu nuit, accent bleu glacier et une neige légère devant l'illustration |
+| `prive` | « Navigation privée » : pages bleu nuit, encadrés bleu vif, titres jaunes, Arial et angles droits, comme un site des années 2000 |
 
 L'illustration du thème `hiver` est un dessin vectoriel fait pour le site, sans image tierce. Sa neige est une seconde image vectorielle, animée flocon par flocon et posée devant l'illustration ; elle est masquée pour les visiteurs qui ont demandé moins de mouvement à leur système. Ses couleurs, y compris celles des SAÉ, gardent un contraste d'au moins 4,5 pour 1 avec le texte, en clair comme en sombre.
+
+Le thème `prive` est le seul à changer tout le site, et non la seule barre latérale : il redéfinit aussi les fonds, la police et les arrondis, et garde le même aspect en mode clair et en mode sombre. Il n'a pas d'image. Son texte garde un contraste d'au moins 4,5 pour 1 sur chacun de ses fonds. Sa période se réduit au 1ᵉʳ avril ; le reste de l'année, il se choisit dans les réglages.
 
 D'autres thèmes sont prévus. Pour en ajouter un :
 
