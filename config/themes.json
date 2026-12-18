@@ -27,6 +27,14 @@
       "preload_images": ["cover.svg"],
       "first_date": "2026-11-27",
       "last_date": "2027-02-28"
+    },
+    {
+      "id": "prive",
+      "label": "Navigation privée",
+      "enabled": true,
+      "preload_images": [],
+      "first_date": "2027-04-01",
+      "last_date": "2027-04-01"
     }
   ]
 }
