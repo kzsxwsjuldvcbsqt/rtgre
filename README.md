@@ -305,7 +305,7 @@ Les analyses de sécurité sont regroupées dans `.github/workflows/security.yml
 | [Semgrep](https://semgrep.dev) | analyse statique du code Python et JavaScript et des workflows |
 | [Trivy](https://trivy.dev) | vulnérabilités connues des dépendances Python et npm, secrets et erreurs de configuration |
 | [Gitleaks](https://gitleaks.io) | secrets présents dans tout l'historique Git |
-| [Renovate](https://docs.renovatebot.com) | mises à jour hebdomadaires groupées des dépendances pip et npm, des hooks, des outils de `mise.toml`, de l'image Semgrep et des actions GitHub ; correctifs de sécurité sans attendre |
+| [Renovate](https://docs.renovatebot.com) | mises à jour hebdomadaires groupées des dépendances pip et npm, des hooks, des outils de `mise.toml`, de l'image Semgrep et des actions GitHub ; correctifs de sécurité sans attendre. Les versions correctives se fusionnent seules, une fois tous les contrôles passés |
 | [Alertes Dependabot](https://docs.github.com/code-security/dependabot/dependabot-alerts) | signalement des vulnérabilités connues dans les dépendances |
 
 Chaque analyse publie un rapport SARIF consultable dans l'onglet Security du dépôt. Les deux règles Semgrep désactivées dans le workflow sont des faux positifs analysés : la règle Jinja2 vise Flask, alors que l'échappement automatique est activé ici, et les `Object.assign` signalés portent sur des données validées ou filtrées par liste blanche avant usage.

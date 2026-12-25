@@ -63,6 +63,16 @@
   ],
   "packageRules": [
     {
+      "description": "Correctifs et nouvelles empreintes : Renovate les fusionne lui-même, une fois tous les contrôles passés (ADR 0030 de rtgre-platform)",
+      "matchUpdateTypes": [
+        "patch",
+        "digest"
+      ],
+      "automerge": true,
+      "platformAutomerge": false,
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
       "description": "requirements.txt est compilé depuis requirements.in : seul pip-compile le met à jour",
       "matchManagers": [
         "pip_requirements"

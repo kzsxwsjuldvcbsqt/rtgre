@@ -60,7 +60,7 @@ Les dépendances Python directes du site sont dans `requirements.in`. `requireme
 mise run lock
 ```
 
-Renovate propose les mises à jour chaque semaine, du samedi au lundi, et met les deux fichiers à jour ensemble.
+Renovate propose les mises à jour chaque semaine, du samedi au lundi, et met les deux fichiers à jour ensemble. Il fusionne lui-même les versions correctives, une fois tous les contrôles passés.
 
 ## Signature des commits
 
