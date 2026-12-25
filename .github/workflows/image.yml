@@ -12,6 +12,7 @@ on:
       - src/**
       - static/**
       - templates/**
+      - scripts/ci/scan-image.sh
       - .github/workflows/image.yml
   pull_request:
     branches:
@@ -25,7 +26,12 @@ on:
       - static/**
       - templates/**
       - .trivyignore.yaml
+      - scripts/ci/scan-image.sh
       - .github/workflows/image.yml
+  # Chaque lundi, même sans changement du site : l'image prend les correctifs qu'Alpine a publiés
+  # dans la semaine.
+  schedule:
+    - cron: '0 3 * * 1'
   workflow_dispatch:
 
 permissions: {}
@@ -39,6 +45,8 @@ env:
   # renovate: datasource=github-releases depName=jdx/mise extractVersion=^v(?<version>.+)$
   MISE_VERSION: '2026.11.11'
   IMAGE_NAME: ghcr.io/${{ github.repository }}
+  # L'image des nœuds, construite sans être publiée, le temps de l'analyser.
+  SCAN_IMAGE: rtgre:scan-arm64
   # Code de sortie du générateur quand ADE ne répond pas (os.EX_TEMPFAIL).
   EX_TEMPFAIL: 75
 
@@ -75,10 +83,6 @@ jobs:
           load: true
           tags: rtgre:scan
 
-      # Exceptions justifiées et datées dans .trivyignore.yaml.
-      - name: Scan the image for known vulnerabilities
-        run: trivy image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 rtgre:scan
-
       # Le conteneur tourne comme dans le cluster : système de fichiers en lecture seule, aucune capacité.
       - name: Generate the site with the image
         run: |
@@ -95,12 +99,19 @@ jobs:
           test -f "$site/dist/index.html"
           echo "$(find "$site/dist" -type f | wc -l) files generated"
 
+      # L'architecture des nœuds : Alpine publie parfois un correctif pour l'une avant l'autre.
       - name: Build the arm64 image
-        if: github.event_name == 'pull_request'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           platforms: linux/arm64
+          load: true
+          tags: ${{ env.SCAN_IMAGE }}
+
+      - name: Scan the arm64 image for known vulnerabilities
+        env:
+          REFERENCE_IMAGE: ${{ env.IMAGE_NAME }}:latest
+        run: scripts/ci/scan-image.sh "$SCAN_IMAGE"
 
   publish:
     name: Image (publish and sign)
@@ -138,6 +149,21 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Reconstruite ici : un correctif a pu paraître, ou manquer, depuis le travail précédent. La
+      # publication reprend ces mêmes couches, et « latest » ne bouge que si l'analyse passe.
+      - name: Build the arm64 image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/arm64
+          load: true
+          tags: ${{ env.SCAN_IMAGE }}
+
+      - name: Scan the arm64 image for known vulnerabilities
+        env:
+          REFERENCE_IMAGE: ${{ env.IMAGE_NAME }}:latest
+        run: scripts/ci/scan-image.sh "$SCAN_IMAGE"
 
       - name: Describe the image
         id: meta
@@ -182,13 +208,6 @@ jobs:
             --certificate-identity "https://github.com/$GITHUB_REPOSITORY/.github/workflows/image.yml@refs/heads/main" \
             --certificate-oidc-issuer https://token.actions.githubusercontent.com > /dev/null
           gh attestation verify "oci://$IMAGE_NAME@$DIGEST" --repo "$GITHUB_REPOSITORY"
-
-      - name: Scan the published arm64 image
-        env:
-          DIGEST: ${{ steps.build.outputs.digest }}
-        run: |
-          trivy image --platform linux/arm64 --scanners vuln --severity HIGH,CRITICAL --exit-code 1 \
-            "$IMAGE_NAME@$DIGEST"
 
       - name: Summarize the published image
         env:

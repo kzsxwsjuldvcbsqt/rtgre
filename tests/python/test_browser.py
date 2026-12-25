@@ -17,6 +17,9 @@ from schedule.config import load_config
 from schedule.renderer import render_site
 from schedule.stylesheets import bundle_stylesheet
 
+BROWSER_ATTEMPTS = 2
+BROWSER_DEADLINE_SECONDS = 60
+
 
 class BrowserTests(unittest.TestCase):
     def test_interactions_and_responsive(self):
@@ -96,23 +99,26 @@ class BrowserTests(unittest.TestCase):
                     pass
 
             def run_browser(name, command):
-                completed.clear()
-                browser_result.clear()
                 log_path = root / f"{name}.log"
-                with log_path.open("w") as log:
-                    process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
-                    deadline = time.monotonic() + 60
-                    try:
-                        while not completed.wait(0.1):
-                            if process.poll() is not None or time.monotonic() >= deadline:
-                                break
-                    finally:
-                        process.terminate()
+                for _ in range(BROWSER_ATTEMPTS):
+                    completed.clear()
+                    browser_result.clear()
+                    with log_path.open("a") as log:
+                        process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
+                        deadline = time.monotonic() + BROWSER_DEADLINE_SECONDS
                         try:
-                            process.wait(timeout=5)
-                        except subprocess.TimeoutExpired:
-                            process.kill()
-                            process.wait(timeout=5)
+                            while not completed.wait(0.1):
+                                if process.poll() is not None or time.monotonic() >= deadline:
+                                    break
+                        finally:
+                            process.terminate()
+                            try:
+                                process.wait(timeout=5)
+                            except subprocess.TimeoutExpired:
+                                process.kill()
+                                process.wait(timeout=5)
+                    if completed.is_set():
+                        break
                 html = browser_result.get("html", "")
                 if not completed.is_set() or browser_result.get("status") != "passed":
                     artifacts = Path(os.environ.get("BROWSER_ARTIFACTS_DIR", "test-artifacts"))

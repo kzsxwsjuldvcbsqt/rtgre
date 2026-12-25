@@ -180,6 +180,7 @@ Il n'y a pas de serveur applicatif, pas d'API privée, pas de base de données, 
 │   ├── favicon.svg      # icône d'onglet : monogramme du site, tracé avec Inter
 │   ├── partage.png      # image d'aperçu quand un lien du site est partagé
 │   └── *.png            # versions PNG de l'icône, pour les navigateurs sans SVG et l'écran d'accueil
+├── scripts/ci/          # analyse de l'image, lancée par le workflow Image
 ├── tests/
 │   ├── python/
 │   ├── javascript/
@@ -358,11 +359,13 @@ Une modification fusionnée sur `main` est en ligne une dizaine de minutes plus 
 
 ### Image du générateur
 
-Le workflow `.github/workflows/image.yml` construit l'image du générateur à partir du `Dockerfile`, pour `linux/amd64` et `linux/arm64`. Il la publie sur `ghcr.io/kzsxwsjuldvcbsqt/rtgre` à chaque changement du site sur `main`. C'est elle que [rtgre-platform](https://github.com/kzsxwsjuldvcbsqt/rtgre-platform) déploie, en la référençant par son empreinte. Son image de base est épinglée par empreinte, et ses paquets système sont mis à niveau à la construction : l'image embarque ainsi les correctifs de sécurité d'Alpine sans attendre que l'image officielle de Python soit reconstruite.
+Le workflow `.github/workflows/image.yml` construit l'image du générateur à partir du `Dockerfile`, pour `linux/amd64` et `linux/arm64`. Il la publie sur `ghcr.io/kzsxwsjuldvcbsqt/rtgre` à chaque changement du site sur `main`, et chaque lundi. C'est elle que [rtgre-platform](https://github.com/kzsxwsjuldvcbsqt/rtgre-platform) déploie, en la référençant par son empreinte. Son image de base est épinglée par empreinte, et ses paquets système sont mis à niveau à la construction : l'image embarque ainsi les correctifs de sécurité d'Alpine sans attendre que l'image officielle de Python soit reconstruite.
 
 - L'image part d'Alpine, épinglée par empreinte. Chaque dépendance Python y est installée depuis `requirements.txt` et vérifiée par son empreinte. pip est retiré de l'image finale.
 - Le générateur tourne sous un utilisateur sans privilège (65532), avec un système de fichiers en lecture seule. Il publie le site dans `$SCHEDULE_OUTPUT_ROOT/dist`, `/srv/site/dist` par défaut, puis s'arrête.
-- Chaque pull request construit l'image pour les deux architectures, la passe à Trivy et lui fait générer le site. Une vulnérabilité HIGH ou CRITICAL fait échouer le workflow.
+- Chaque pull request construit l'image pour les deux architectures et lui fait générer le site. Trivy analyse celle des nœuds, `linux/arm64`, et la compare à la dernière publiée (`scripts/ci/scan-image.sh`). Une vulnérabilité HIGH ou CRITICAL que la modification apporte fait échouer le workflow. Une vulnérabilité déjà en ligne est signalée sans bloquer : retenir la modification ne la corrigerait pas.
+- La même analyse passe avant chaque publication : une image refusée n'est ni publiée ni signée.
+- Chaque lundi, l'image est reconstruite, publiée et mise en ligne même sans changement du site. Elle prend ainsi les correctifs d'Alpine parus dans la semaine.
 - L'image publiée est signée par cosign, sans clé, avec l'identité OIDC du workflow. Elle porte un SBOM et une attestation de provenance.
 - Le travail « Image (promote to the platform) » lance ensuite la promotion. Il ne transmet rien : la plateforme lit elle-même l'empreinte dans le registre et vérifie sa signature. Il passe par une application GitHub qui n'a qu'un droit, lancer des workflows de rtgre-platform, et dont la clé n'est lisible que depuis `main`, par l'environnement `platform`. Sans la variable `PLATFORM_REPOSITORY`, ce travail est ignoré : l'image est publiée, et sa mise en ligne reste manuelle.
 
