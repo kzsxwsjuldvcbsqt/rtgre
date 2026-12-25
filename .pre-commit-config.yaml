@@ -80,3 +80,9 @@ repos:
         entry: bash -c 'for script in "$@"; do node --check "$script" || exit 1; done' --
         language: system
         files: ^static/js/.*\.js$
+
+      - id: shellcheck
+        name: ShellCheck
+        entry: shellcheck
+        language: system
+        types: [shell]
