@@ -19,7 +19,7 @@ concurrency:
 
 env:
   # renovate: datasource=github-releases depName=jdx/mise extractVersion=^v(?<version>.+)$
-  MISE_VERSION: '2026.11.11'
+  MISE_VERSION: '2026.12.14'
 
 jobs:
   zizmor:

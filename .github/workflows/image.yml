@@ -43,7 +43,7 @@ concurrency:
 
 env:
   # renovate: datasource=github-releases depName=jdx/mise extractVersion=^v(?<version>.+)$
-  MISE_VERSION: '2026.11.11'
+  MISE_VERSION: '2026.12.14'
   IMAGE_NAME: ghcr.io/${{ github.repository }}
   # L'image des nœuds, construite sans être publiée, le temps de l'analyser.
   SCAN_IMAGE: rtgre:scan-arm64
