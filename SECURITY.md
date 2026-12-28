@@ -2,7 +2,7 @@
 
 ## Signaler une vulnérabilité
 
-N'ouvrez pas d'issue publique. Utilisez le [signalement privé de GitHub](https://github.com/kzsxwsjuldvcbsqt/rtgre/security/advisories/new) (onglet Security, « Report a vulnerability »).
+N'ouvrez pas d'issue publique. Utilisez le [signalement privé de GitHub](https://github.com/leoj-fr/rtgre/security/advisories/new) (onglet Security, « Report a vulnerability »).
 
 Décrivez la page ou le fichier concerné, les étapes pour reproduire le problème et son effet. Le signalement reste privé jusqu'à la publication du correctif.
 
@@ -10,7 +10,7 @@ Décrivez la page ou le fichier concerné, les étapes pour reproduire le probl�
 
 - le site [rtgre.fr](https://rtgre.fr) et son générateur (ce dépôt) ;
 - les workflows GitHub Actions de ce dépôt ;
-- l'infrastructure qui le sert, décrite dans [rtgre-platform](https://github.com/kzsxwsjuldvcbsqt/rtgre-platform).
+- l'infrastructure qui le sert, décrite dans [rtgre-platform](https://github.com/leoj-fr/rtgre-platform).
 
 Seule la version en ligne, construite depuis `main`, est maintenue.
 

@@ -1,10 +1,10 @@
 # RTGRE
 
-[![Quality](https://github.com/kzsxwsjuldvcbsqt/rtgre/actions/workflows/quality.yml/badge.svg)](https://github.com/kzsxwsjuldvcbsqt/rtgre/actions/workflows/quality.yml)
-[![Security](https://github.com/kzsxwsjuldvcbsqt/rtgre/actions/workflows/security.yml/badge.svg)](https://github.com/kzsxwsjuldvcbsqt/rtgre/actions/workflows/security.yml)
-[![Image](https://github.com/kzsxwsjuldvcbsqt/rtgre/actions/workflows/image.yml/badge.svg)](https://github.com/kzsxwsjuldvcbsqt/rtgre/actions/workflows/image.yml)
-[![Déploiement](https://github.com/kzsxwsjuldvcbsqt/rtgre/actions/workflows/build.yml/badge.svg)](https://github.com/kzsxwsjuldvcbsqt/rtgre/actions/workflows/build.yml)
-[![Licence MIT](https://img.shields.io/github/license/kzsxwsjuldvcbsqt/rtgre)](LICENSE)
+[![Quality](https://github.com/leoj-fr/rtgre/actions/workflows/quality.yml/badge.svg)](https://github.com/leoj-fr/rtgre/actions/workflows/quality.yml)
+[![Security](https://github.com/leoj-fr/rtgre/actions/workflows/security.yml/badge.svg)](https://github.com/leoj-fr/rtgre/actions/workflows/security.yml)
+[![Image](https://github.com/leoj-fr/rtgre/actions/workflows/image.yml/badge.svg)](https://github.com/leoj-fr/rtgre/actions/workflows/image.yml)
+[![Déploiement](https://github.com/leoj-fr/rtgre/actions/workflows/build.yml/badge.svg)](https://github.com/leoj-fr/rtgre/actions/workflows/build.yml)
+[![Licence MIT](https://img.shields.io/github/license/leoj-fr/rtgre)](LICENSE)
 
 Site étudiant qui regroupe l'emploi du temps, les évaluations, les modules, et un calcul de notes indicatif pour la troisième année du BUT Réseaux et Télécommunications de l'IUT1 de Grenoble.
 
@@ -226,7 +226,7 @@ Prérequis :
 Toutes les commandes se lancent depuis la racine du dépôt.
 
 ```bash
-git clone https://github.com/kzsxwsjuldvcbsqt/rtgre.git
+git clone https://github.com/leoj-fr/rtgre.git
 cd rtgre
 
 mise install
@@ -321,7 +321,7 @@ Côté navigateur, chaque page déclare une Content-Security-Policy définie dan
 
 ## Déploiement
 
-rtgre.fr est servi par le cluster de [rtgre-platform](https://github.com/kzsxwsjuldvcbsqt/rtgre-platform), qui régénère le site chaque heure avec l'image de ce dépôt (voir la chaîne de livraison, plus bas). GitHub Pages reste déployé en secours : la zone DNS y revient en changeant une valeur, si le cluster ne répond plus. Les deux se mettent à jour chaque heure, indépendamment.
+rtgre.fr est servi par le cluster de [rtgre-platform](https://github.com/leoj-fr/rtgre-platform), qui régénère le site chaque heure avec l'image de ce dépôt (voir la chaîne de livraison, plus bas). GitHub Pages reste déployé en secours : la zone DNS y revient en changeant une valeur, si le cluster ne répond plus. Les deux se mettent à jour chaque heure, indépendamment.
 
 Le déploiement de secours est géré par `.github/workflows/build.yml`. Le workflow s'exécute sur les push vers `main` ou `master`, sur les pull requests, manuellement, et automatiquement toutes les heures.
 
@@ -333,13 +333,13 @@ La mise à jour horaire permet de reprendre dans l'heure un changement de salle 
 
 ### Chaîne de livraison
 
-Le site est livré par deux dépôts. rtgre, ce dépôt, contient le générateur et publie son image. [rtgre-platform](https://github.com/kzsxwsjuldvcbsqt/rtgre-platform) décrit l'infrastructure qui l'exécute : Oracle Cloud, Kubernetes et GitOps.
+Le site est livré par deux dépôts. rtgre, ce dépôt, contient le générateur et publie son image. [rtgre-platform](https://github.com/leoj-fr/rtgre-platform) décrit l'infrastructure qui l'exécute : Oracle Cloud, Kubernetes et GitOps.
 
 ```mermaid
 flowchart LR
     subgraph rtgre
         A[Commit sur main] --> B[Workflow Image]
-        B --> C[ghcr.io/kzsxwsjuldvcbsqt/rtgre<br>signée, SBOM, provenance]
+        B --> C[ghcr.io/leoj-fr/rtgre<br>signée, SBOM, provenance]
         A --> P[Workflow de déploiement]
     end
     subgraph rtgre-platform
@@ -355,11 +355,11 @@ flowchart LR
 
 rtgre.fr est servi par le cluster de rtgre-platform : le générateur y tourne chaque heure, et un serveur web distribue le volume qu'il remplit.
 
-Une modification fusionnée sur `main` est en ligne une dizaine de minutes plus tard, sans intervention. Une fois l'image publiée et signée, le workflow `Image` lance le workflow `Promote` de rtgre-platform et attend son résultat : celui-ci propose la nouvelle empreinte, la fusionne une fois ses contrôles passés, puis le cluster déploie et génère le site aussitôt. Le workflow `Image` n'est donc vert que si la mise en ligne a abouti. Suivre une mise en ligne, ou comprendre pourquoi elle n'arrive pas : [runbook de rtgre-platform](https://github.com/kzsxwsjuldvcbsqt/rtgre-platform/blob/main/docs/runbooks/suivre-une-mise-en-ligne-du-site.md). GitHub Pages reste déployé chaque heure, en secours : la zone DNS peut y revenir en changeant une valeur ([runbook](https://github.com/kzsxwsjuldvcbsqt/rtgre-platform/blob/main/docs/runbooks/basculer-rtgre-fr.md)).
+Une modification fusionnée sur `main` est en ligne une dizaine de minutes plus tard, sans intervention. Une fois l'image publiée et signée, le workflow `Image` lance le workflow `Promote` de rtgre-platform et attend son résultat : celui-ci propose la nouvelle empreinte, la fusionne une fois ses contrôles passés, puis le cluster déploie et génère le site aussitôt. Le workflow `Image` n'est donc vert que si la mise en ligne a abouti. Suivre une mise en ligne, ou comprendre pourquoi elle n'arrive pas : [runbook de rtgre-platform](https://github.com/leoj-fr/rtgre-platform/blob/main/docs/runbooks/suivre-une-mise-en-ligne-du-site.md). GitHub Pages reste déployé chaque heure, en secours : la zone DNS peut y revenir en changeant une valeur ([runbook](https://github.com/leoj-fr/rtgre-platform/blob/main/docs/runbooks/basculer-rtgre-fr.md)).
 
 ### Image du générateur
 
-Le workflow `.github/workflows/image.yml` construit l'image du générateur à partir du `Dockerfile`, pour `linux/amd64` et `linux/arm64`. Il la publie sur `ghcr.io/kzsxwsjuldvcbsqt/rtgre` à chaque changement du site sur `main`, et chaque lundi. C'est elle que [rtgre-platform](https://github.com/kzsxwsjuldvcbsqt/rtgre-platform) déploie, en la référençant par son empreinte. Son image de base est épinglée par empreinte, et ses paquets système sont mis à niveau à la construction : l'image embarque ainsi les correctifs de sécurité d'Alpine sans attendre que l'image officielle de Python soit reconstruite.
+Le workflow `.github/workflows/image.yml` construit l'image du générateur à partir du `Dockerfile`, pour `linux/amd64` et `linux/arm64`. Il la publie sur `ghcr.io/leoj-fr/rtgre` à chaque changement du site sur `main`, et chaque lundi. C'est elle que [rtgre-platform](https://github.com/leoj-fr/rtgre-platform) déploie, en la référençant par son empreinte. Son image de base est épinglée par empreinte, et ses paquets système sont mis à niveau à la construction : l'image embarque ainsi les correctifs de sécurité d'Alpine sans attendre que l'image officielle de Python soit reconstruite.
 
 - L'image part d'Alpine, épinglée par empreinte. Chaque dépendance Python y est installée depuis `requirements.txt` et vérifiée par son empreinte. pip est retiré de l'image finale.
 - Le générateur tourne sous un utilisateur sans privilège (65532), avec un système de fichiers en lecture seule. Il publie le site dans `$SCHEDULE_OUTPUT_ROOT/dist`, `/srv/site/dist` par défaut, puis s'arrête.
@@ -372,10 +372,10 @@ Le workflow `.github/workflows/image.yml` construit l'image du générateur à p
 Vérifier une image avant de l'utiliser :
 
 ```bash
-cosign verify ghcr.io/kzsxwsjuldvcbsqt/rtgre@sha256:<empreinte> \
-  --certificate-identity https://github.com/kzsxwsjuldvcbsqt/rtgre/.github/workflows/image.yml@refs/heads/main \
+cosign verify ghcr.io/leoj-fr/rtgre@sha256:<empreinte> \
+  --certificate-identity https://github.com/leoj-fr/rtgre/.github/workflows/image.yml@refs/heads/main \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
-gh attestation verify oci://ghcr.io/kzsxwsjuldvcbsqt/rtgre@sha256:<empreinte> --repo kzsxwsjuldvcbsqt/rtgre
+gh attestation verify oci://ghcr.io/leoj-fr/rtgre@sha256:<empreinte> --repo leoj-fr/rtgre
 ```
 
 Générer le site avec l'image, en local :
@@ -388,9 +388,9 @@ docker run --rm --read-only -v "$PWD/site:/srv/site" rtgre
 
 ## Données personnelles et limites
 
-Le serveur web qui distribue le site journalise les requêtes sans adresse IP complète : il n'en garde que le réseau (un /24 en IPv4, un /48 en IPv6), et ses journaux sont détruits chaque semaine, quatorze jours au plus après leur écriture. Ce choix est décrit dans l'[ADR 0014 de rtgre-platform](https://github.com/kzsxwsjuldvcbsqt/rtgre-platform/blob/main/docs/adr/0014-journaux-de-visite-sans-adresse-complete.md). Le site ne pose aucun cookie.
+Le serveur web qui distribue le site journalise les requêtes sans adresse IP complète : il n'en garde que le réseau (un /24 en IPv4, un /48 en IPv6), et ses journaux sont détruits chaque semaine, quatorze jours au plus après leur écriture. Ce choix est décrit dans l'[ADR 0014 de rtgre-platform](https://github.com/leoj-fr/rtgre-platform/blob/main/docs/adr/0014-journaux-de-visite-sans-adresse-complete.md). Le site ne pose aucun cookie.
 
-L'audience est mesurée par [Umami](https://umami.is), hébergé sur la plateforme et sans cookie ([ADR 0025 de rtgre-platform](https://github.com/kzsxwsjuldvcbsqt/rtgre-platform/blob/main/docs/adr/0025-mesurer-l-audience-avec-umami.md)). `static/js/audience.js` charge son script, `/mesure.js`, sur le seul nom de production, et les envois vont à ce même nom : la politique de sécurité n'autorise rien d'autre. Sont comptés les pages consultées, la durée de la visite, le type d'appareil et de navigateur, une ville approximative déduite de l'adresse IP, qui n'est pas conservée, et les boutons qui portent un attribut `data-umami-event` : abonnement à l'agenda, export et import des notes, liens externes, mode, thème et couleur. Pour ne pas compter plusieurs fois le même visiteur quand son adresse IP change, entre le Wi-Fi de l'IUT, la 4G et chez lui, son navigateur garde un numéro tiré au hasard (`visitor_key`), transmis à Umami comme identifiant de visiteur ; il ne contient rien sur la personne et il est remplacé au bout de `visitor_lifetime_months` mois, treize au plus, la durée de vie que la CNIL admet pour une mesure d'audience sans consentement. Les adresses sont comptées sans ce qui suit le `#`, pour qu'une page ne soit pas éclatée selon la vue affichée. La page « À savoir » le dit aux visiteurs, et la page « Réglages » leur permet de refuser d'être comptés ; le script n'est alors plus chargé et le numéro est effacé. Servi par GitHub Pages, en secours, le site ne mesure rien : le script n'y existe pas. L'identifiant du site dans Umami est dans `config/site.json`, sous `audience` ; retirer cette entrée retire la mesure.
+L'audience est mesurée par [Umami](https://umami.is), hébergé sur la plateforme et sans cookie ([ADR 0025 de rtgre-platform](https://github.com/leoj-fr/rtgre-platform/blob/main/docs/adr/0025-mesurer-l-audience-avec-umami.md)). `static/js/audience.js` charge son script, `/mesure.js`, sur le seul nom de production, et les envois vont à ce même nom : la politique de sécurité n'autorise rien d'autre. Sont comptés les pages consultées, la durée de la visite, le type d'appareil et de navigateur, une ville approximative déduite de l'adresse IP, qui n'est pas conservée, et les boutons qui portent un attribut `data-umami-event` : abonnement à l'agenda, export et import des notes, liens externes, mode, thème et couleur. Pour ne pas compter plusieurs fois le même visiteur quand son adresse IP change, entre le Wi-Fi de l'IUT, la 4G et chez lui, son navigateur garde un numéro tiré au hasard (`visitor_key`), transmis à Umami comme identifiant de visiteur ; il ne contient rien sur la personne et il est remplacé au bout de `visitor_lifetime_months` mois, treize au plus, la durée de vie que la CNIL admet pour une mesure d'audience sans consentement. Les adresses sont comptées sans ce qui suit le `#`, pour qu'une page ne soit pas éclatée selon la vue affichée. La page « À savoir » le dit aux visiteurs, et la page « Réglages » leur permet de refuser d'être comptés ; le script n'est alors plus chargé et le numéro est effacé. Servi par GitHub Pages, en secours, le site ne mesure rien : le script n'y existe pas. L'identifiant du site dans Umami est dans `config/site.json`, sous `audience` ; retirer cette entrée retire la mesure.
 
 Les notes personnelles restent dans le `localStorage` du navigateur. L'application ne les envoie à aucun serveur. Elles sont propres au navigateur et à l'appareil utilisés, et peuvent être perdues si le stockage du navigateur est effacé. Les fonctions d'export JSON permettent de les sauvegarder. Une importation doit provenir d'un fichier de confiance, même si son format est validé. Le site est statique et sans compte utilisateur.
 
